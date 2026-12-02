@@ -21,7 +21,7 @@ fun App() {
             AppScreen.REGISTER_AGE -> RegisterAgeScreen(stateManager)
             AppScreen.REGISTER_FORM -> RegisterFormScreen(stateManager)
             AppScreen.STUDENT_HOME -> StudentDashboardScreen(stateManager)
-            AppScreen.GAME_PLAY -> GamePlayScreen(stateManager)
+            AppScreen.GAME_PLAY -> PantallaDeJuegoC(stateManager)
             AppScreen.KLEXI_SHOP -> KlexiShopScreen(stateManager)
             AppScreen.TUTOR_PANEL -> TutorDashboardScreen(stateManager)
             AppScreen.ADMIN_PANEL -> AdminDashboardScreen(stateManager)
