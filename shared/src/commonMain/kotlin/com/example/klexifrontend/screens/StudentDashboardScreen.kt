@@ -178,7 +178,7 @@ private fun MobileStudentDashboard(stateManager: AppStateManager) {
                         }
                     }
                     IconButton(
-                        onClick = { stateManager.currentScreen = AppScreen.ROLE_SELECTION },
+                        onClick = { stateManager.logout() },
                         modifier = Modifier
                             .size(40.dp)
                             .clip(CircleShape)

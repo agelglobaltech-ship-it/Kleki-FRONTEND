@@ -44,7 +44,7 @@ fun TherapistDashboardScreen(stateManager: AppStateManager) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 IconButton(
-                    onClick = { stateManager.currentScreen = AppScreen.ROLE_SELECTION },
+                    onClick = { stateManager.logout() },
                     modifier = Modifier
                         .size(44.dp)
                         .clip(CircleShape)
