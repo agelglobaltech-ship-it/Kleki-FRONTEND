@@ -80,6 +80,23 @@ fun LoginScreen(stateManager: AppStateManager) {
                         .padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    // Title Klexi and Galiea in Lila color
+                    Text(
+                        text = "Klexi",
+                        fontSize = 36.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = KlexiColors.TextDark,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        text = "Galiea",
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFFC084FC), // Color Lila
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(bottom = 12.dp)
+                    )
+
                     // Chameleon Avatar Circle Top
                     Box(
                         modifier = Modifier
@@ -92,11 +109,11 @@ fun LoginScreen(stateManager: AppStateManager) {
                         KlexiChameleon(size = 80.dp, equippedAccessory = stateManager.equippedAccessory)
                     }
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
                     Text(
                         text = "Iniciar Sesión",
-                        fontSize = 28.sp,
+                        fontSize = 24.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = KlexiColors.TextDark
                     )
