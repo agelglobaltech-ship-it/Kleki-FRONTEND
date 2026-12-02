@@ -1,5 +1,4 @@
-
-package com.example.klexifrontend.state
+﻿package com.example.klexifrontend.state
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,6 +12,11 @@ import com.example.klexifrontend.models.TherapistNote
 import com.example.klexifrontend.models.UserProfile
 import com.example.klexifrontend.models.UserRole
 import com.example.klexifrontend.network.KlexiAuthService
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 
 enum class AppScreen {
     WELCOME,
@@ -30,14 +34,23 @@ enum class AppScreen {
 
 class AppStateManager {
 
+    private val sessionScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
     var currentScreen by mutableStateOf(AppScreen.WELCOME)
 
     var selectedRole by mutableStateOf<UserRole?>(null)
 
-    // Perfil inicial sin datos personales simulados
+    var cerrandoSesion by mutableStateOf(false)
+        private set
 
-    var currentUser by mutableStateOf(
-        UserProfile(
+    var mensajeCierreSesion by mutableStateOf<String?>(null)
+        private set
+
+    // PERFIL INICIAL
+
+    private fun emptyProfile(): UserProfile {
+
+        return UserProfile(
             id = "",
             fullName = "",
             email = "",
@@ -48,9 +61,11 @@ class AppStateManager {
             points = 0,
             level = 1
         )
-    )
+    }
 
-    // Estado del formulario de registro
+    var currentUser by mutableStateOf(emptyProfile())
+
+    // FORMULARIO DE REGISTRO
 
     var regAgeRange by mutableStateOf<AgeRange?>(null)
     var regFullName by mutableStateOf("")
@@ -60,7 +75,7 @@ class AppStateManager {
     var regTutorEmail by mutableStateOf("")
     var regError by mutableStateOf<String?>(null)
 
-    // Personalización de Klexi
+    // PERSONALIZACION DE KLEXI
 
     var equippedAccessory by mutableStateOf<AccessoryType?>(
         AccessoryType.HAT
@@ -71,7 +86,9 @@ class AppStateManager {
     )
 
     private fun initialShopItems(): List<KlexiShopItem> {
+
         return listOf(
+
             KlexiShopItem(
                 "1",
                 "Sombrero Mágico",
@@ -80,6 +97,7 @@ class AppStateManager {
                 isUnlocked = true,
                 isEquipped = true
             ),
+
             KlexiShopItem(
                 "2",
                 "Gafas de Sol",
@@ -88,6 +106,7 @@ class AppStateManager {
                 isUnlocked = false,
                 isEquipped = false
             ),
+
             KlexiShopItem(
                 "3",
                 "Moño Rosado",
@@ -96,6 +115,7 @@ class AppStateManager {
                 isUnlocked = false,
                 isEquipped = false
             ),
+
             KlexiShopItem(
                 "4",
                 "Corona Real",
@@ -113,21 +133,19 @@ class AppStateManager {
 
     var justUnlockedItem by mutableStateOf<KlexiShopItem?>(null)
 
-    // Usuarios administrativos
-    // Pendiente de conectar con el backend
+    // USUARIOS ADMINISTRATIVOS
 
     var adminUsers by mutableStateOf(
         emptyList<AdminUserSummary>()
     )
 
-    // Notas de terapeutas
-    // Pendiente de conectar con el backend
+    // NOTAS DE TERAPEUTAS
 
     var therapistNotes by mutableStateOf(
         emptyList<TherapistNote>()
     )
 
-    // Validación de contraseña
+    // VALIDACION DE CONTRASENA
 
     fun validatePassword(password: String): Boolean {
 
@@ -155,7 +173,7 @@ class AppStateManager {
                 specialOk
     }
 
-    // Deshabilitar el registro local simulado
+    // DESHABILITAR REGISTRO LOCAL
 
     fun attemptRegister(): Boolean {
 
@@ -165,7 +183,7 @@ class AppStateManager {
         return false
     }
 
-    // Registrar la identidad autenticada
+    // ESTABLECER SESION AUTENTICADA
 
     fun establishSession(
         usuarioId: Int,
@@ -174,6 +192,8 @@ class AppStateManager {
     ) {
 
         selectedRole = role
+
+        mensajeCierreSesion = null
 
         currentUser = UserProfile(
             id = usuarioId.toString(),
@@ -188,7 +208,7 @@ class AppStateManager {
         )
     }
 
-    // Limpiar formulario de registro
+    // LIMPIAR FORMULARIO
 
     fun clearRegistration() {
 
@@ -201,7 +221,7 @@ class AppStateManager {
         regError = null
     }
 
-    // Cerrar sesión
+    // LIMPIAR SESION LOCAL
 
     fun logout() {
 
@@ -209,36 +229,93 @@ class AppStateManager {
 
         selectedRole = null
 
-        currentUser = UserProfile(
-            id = "",
-            fullName = "",
-            email = "",
-            role = UserRole.ALUMNO,
-            ageRange = null,
-            tutorFullName = null,
-            tutorEmail = null,
-            points = 0,
-            level = 1
-        )
+        currentUser = emptyProfile()
 
         clearRegistration()
 
         equippedAccessory = AccessoryType.HAT
+
         klexiBodyColor = Color(0xFF20C997)
 
         shopItems = initialShopItems()
 
         showRewardPopup = false
+
         justUnlockedItem = null
 
         adminUsers = emptyList()
+
         therapistNotes = emptyList()
 
         currentScreen = AppScreen.ROLE_SELECTION
     }
 
-    // Tienda de accesorios
-    // Funcionalidad local de demostración
+    // CIERRE DE SESION SEGURO
+
+    fun cerrarSesionSegura(scope: CoroutineScope = sessionScope) {
+
+        if (cerrandoSesion) {
+            return
+        }
+
+        val token = KlexiAuthService.obtenerToken()
+
+        mensajeCierreSesion = null
+
+        // Eliminar inmediatamente los datos locales
+
+        logout()
+
+        if (token.isNullOrBlank()) {
+            return
+        }
+
+        cerrandoSesion = true
+
+        mensajeCierreSesion =
+            "Sesión local cerrada. Verificando revocación."
+
+        scope.launch {
+
+            try {
+
+                val respuesta =
+                    KlexiAuthService.cerrarSesionRemota(token)
+
+                if (!KlexiAuthService.tieneSesion()) {
+
+                    mensajeCierreSesion =
+                        if (respuesta.exito) {
+
+                            "Sesión cerrada correctamente"
+
+                        } else {
+
+                            "Sesión local cerrada. " +
+                            "No se pudo confirmar la revocación en el servidor."
+                        }
+                }
+
+            } finally {
+
+                cerrandoSesion = false
+            }
+        }
+    }
+
+    // LIMPIAR MENSAJE DE CIERRE
+
+    fun dispose() {
+        sessionScope.cancel()
+    }
+
+    fun limpiarMensajeCierreSesion() {
+
+        mensajeCierreSesion = null
+    }
+
+    // TIENDA DE ACCESORIOS
+    // Funcionalidad local de demostracion
 
     fun buyOrEquipItem(item: KlexiShopItem) {
 
@@ -259,10 +336,17 @@ class AppStateManager {
             shopItems = shopItems.map {
 
                 if (it.id == item.id) {
-                    it.copy(isEquipped = !item.isEquipped)
+
+                    it.copy(
+                        isEquipped = !item.isEquipped
+                    )
+
                 } else if (it.type == item.type) {
+
                     it.copy(isEquipped = false)
+
                 } else {
+
                     it
                 }
             }
@@ -280,25 +364,31 @@ class AppStateManager {
                 shopItems = shopItems.map {
 
                     if (it.id == item.id) {
+
                         it.copy(
                             isUnlocked = true,
                             isEquipped = true
                         )
+
                     } else if (it.type == item.type) {
+
                         it.copy(isEquipped = false)
+
                     } else {
+
                         it
                     }
                 }
 
                 justUnlockedItem = item
+
                 showRewardPopup = true
             }
         }
     }
 
-    // Bloqueo administrativo local
-    // Pendiente de implementación en el backend
+    // BLOQUEO ADMINISTRATIVO LOCAL
+    // Pendiente de conectar con el backend
 
     fun toggleUserLock(userId: String) {
 
@@ -325,13 +415,14 @@ class AppStateManager {
                 )
 
             } else {
+
                 it
             }
         }
     }
 
-    // Notas locales del terapeuta
-    // Pendiente de persistencia y autorización remota
+    // NOTAS LOCALES DEL TERAPEUTA
+    // Pendiente de persistencia y autorizacion remota
 
     fun addTherapistNote(text: String, area: String) {
 
@@ -359,3 +450,5 @@ class AppStateManager {
         }
     }
 }
+
+

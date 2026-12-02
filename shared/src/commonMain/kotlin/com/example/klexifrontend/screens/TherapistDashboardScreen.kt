@@ -1,4 +1,4 @@
-package com.example.klexifrontend.screens
+﻿package com.example.klexifrontend.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -44,7 +44,7 @@ fun TherapistDashboardScreen(stateManager: AppStateManager) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 IconButton(
-                    onClick = { stateManager.logout() },
+                    onClick = { stateManager.cerrarSesionSegura() },
                     modifier = Modifier
                         .size(44.dp)
                         .clip(CircleShape)
@@ -228,3 +228,4 @@ fun TherapistDashboardScreen(stateManager: AppStateManager) {
         }
     }
 }
+

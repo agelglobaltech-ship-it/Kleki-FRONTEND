@@ -1,4 +1,4 @@
-package com.example.klexifrontend.screens
+﻿package com.example.klexifrontend.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -40,7 +40,7 @@ fun AdminDashboardScreen(stateManager: AppStateManager) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 IconButton(
-                    onClick = { stateManager.logout() },
+                    onClick = { stateManager.cerrarSesionSegura() },
                     modifier = Modifier
                         .size(44.dp)
                         .clip(CircleShape)
@@ -212,3 +212,4 @@ private fun KpiStatCard(
         }
     }
 }
+

@@ -1,4 +1,4 @@
-package com.example.klexifrontend.screens
+﻿package com.example.klexifrontend.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -178,7 +178,7 @@ private fun MobileStudentDashboard(stateManager: AppStateManager) {
                         }
                     }
                     IconButton(
-                        onClick = { stateManager.logout() },
+                        onClick = { stateManager.cerrarSesionSegura() },
                         modifier = Modifier
                             .size(40.dp)
                             .clip(CircleShape)
@@ -526,3 +526,4 @@ private fun HeaderTab(label: String, active: Boolean, onClick: () -> Unit) {
         )
     }
 }
+

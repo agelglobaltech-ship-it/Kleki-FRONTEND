@@ -78,22 +78,26 @@ object KlexiAuthService {
             ) {
                 tokenSesion = respuesta.token
                 respuesta
+
             } else if (respuesta.exito) {
+
                 AuthResponse(
                     false,
-                    "No se recibio un token de sesion valido"
+                    "No se recibió un token de sesión válido"
                 )
+
             } else {
                 respuesta
             }
 
         } catch (e: CancellationException) {
             throw e
+
         } catch (e: Exception) {
 
             AuthResponse(
                 exito = false,
-                mensaje = "No se pudo iniciar sesion"
+                mensaje = "No se pudo iniciar sesión"
             )
         }
     }
@@ -128,6 +132,7 @@ object KlexiAuthService {
 
         } catch (e: CancellationException) {
             throw e
+
         } catch (e: Exception) {
 
             AuthResponse(
@@ -143,7 +148,7 @@ object KlexiAuthService {
 
         val token = tokenSesion ?: return AuthResponse(
             false,
-            "No existe una sesion activa"
+            "No existe una sesión activa"
         )
 
         return try {
@@ -159,11 +164,13 @@ object KlexiAuthService {
 
             if (respuesta.status == HttpStatusCode.Unauthorized) {
 
-                tokenSesion = null
+                if (tokenSesion == token) {
+                    tokenSesion = null
+                }
 
                 AuthResponse(
                     false,
-                    "Sesion expirada o no autorizada"
+                    "Sesión expirada o no autorizada"
                 )
 
             } else {
@@ -173,11 +180,12 @@ object KlexiAuthService {
 
         } catch (e: CancellationException) {
             throw e
+
         } catch (e: Exception) {
 
             AuthResponse(
                 false,
-                "No se pudo verificar la sesion"
+                "No se pudo verificar la sesión"
             )
         }
     }
@@ -198,5 +206,59 @@ object KlexiAuthService {
 
     fun logout() {
         tokenSesion = null
+    }
+
+    // REVOCAR TOKEN EN EL SERVIDOR
+
+    suspend fun cerrarSesionRemota(
+        token: String
+    ): AuthResponse {
+
+        return try {
+
+            val respuesta = klexiHttpClient.post(
+                "${getBaseUrl()}/api/auth/logout"
+            ) {
+                header(
+                    HttpHeaders.Authorization,
+                    "Bearer $token"
+                )
+            }
+
+            when (respuesta.status) {
+
+                HttpStatusCode.OK -> {
+
+                    respuesta.body<AuthResponse>()
+
+                }
+
+                HttpStatusCode.Unauthorized -> {
+
+                    AuthResponse(
+                        exito = false,
+                        mensaje = "El servidor rechazó la sesión"
+                    )
+                }
+
+                else -> {
+
+                    AuthResponse(
+                        exito = false,
+                        mensaje = "No se pudo confirmar la revocación del token"
+                    )
+                }
+            }
+
+        } catch (e: CancellationException) {
+            throw e
+
+        } catch (e: Exception) {
+
+            AuthResponse(
+                exito = false,
+                mensaje = "Sesión local cerrada. No se pudo confirmar la revocación en el servidor"
+            )
+        }
     }
 }

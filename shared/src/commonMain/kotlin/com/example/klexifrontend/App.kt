@@ -1,9 +1,12 @@
-
 package com.example.klexifrontend
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.klexifrontend.screens.*
 import com.example.klexifrontend.models.UserRole
@@ -18,6 +21,12 @@ fun App() {
 
     val stateManager = remember {
         AppStateManager()
+    }
+
+    DisposableEffect(stateManager) {
+        onDispose {
+            stateManager.dispose()
+        }
     }
 
     val screen = stateManager.currentScreen
@@ -92,6 +101,40 @@ fun App() {
                 AppScreen.THERAPIST_PANEL ->
                     TherapistDashboardScreen(stateManager)
             }
+        }
+
+        val mensaje = stateManager.mensajeCierreSesion
+
+        if (mensaje != null) {
+
+            AlertDialog(
+
+                onDismissRequest = {
+                    if (!stateManager.cerrandoSesion) {
+                        stateManager.limpiarMensajeCierreSesion()
+                    }
+                },
+
+                title = {
+                    Text("Cierre de sesión")
+                },
+
+                text = {
+                    Text(mensaje)
+                },
+
+                confirmButton = {
+
+                    TextButton(
+                        enabled = !stateManager.cerrandoSesion,
+                        onClick = {
+                            stateManager.limpiarMensajeCierreSesion()
+                        }
+                    ) {
+                        Text("Aceptar")
+                    }
+                }
+            )
         }
     }
 }
