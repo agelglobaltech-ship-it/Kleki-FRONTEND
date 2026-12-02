@@ -80,7 +80,7 @@ fun LoginScreen(stateManager: AppStateManager) {
                         .padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    // Title Klexi and Galiea in Lila color
+                    // Title Klexi and Galiea in Black color
                     Text(
                         text = "Klexi",
                         fontSize = 36.sp,
@@ -92,7 +92,7 @@ fun LoginScreen(stateManager: AppStateManager) {
                         text = "Galiea",
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFFC084FC), // Color Lila
+                        color = Color.Black, // Color negro
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
