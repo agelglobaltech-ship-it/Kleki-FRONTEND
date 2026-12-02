@@ -197,7 +197,7 @@ fun RegisterFormScreen(stateManager: AppStateManager) {
                             fontWeight = FontWeight.Bold,
                             color = KlexiColors.TextDark
                         )
-                        PasswordRuleItem("Mínimo 8 caracteres", stateManager.regPassword.length >= 8)
+                        PasswordRuleItem("Entre 12 y 128 caracteres", stateManager.regPassword.length in 12..128)
                         PasswordRuleItem("Al menos 1 letra mayúscula", stateManager.regPassword.any { it.isUpperCase() })
                         PasswordRuleItem("Al menos 1 dígito numérico", stateManager.regPassword.any { it.isDigit() })
                         PasswordRuleItem("1 carácter especial (*#$%@)", stateManager.regPassword.any { it in setOf('*', '#', '$', '%', '@') })
@@ -283,7 +283,7 @@ fun RegisterFormScreen(stateManager: AppStateManager) {
                                 }
 
                                 val pass = stateManager.regPassword
-                                val passValid = pass.length >= 8 &&
+                                val passValid = pass.length in 12..128 &&
                                         pass.any { it.isUpperCase() } &&
                                         pass.any { it.isDigit() } &&
                                         pass.any { it in setOf('*', '#', '$', '%', '@') }
@@ -335,7 +335,8 @@ fun RegisterFormScreen(stateManager: AppStateManager) {
 
                                     if (response.exito) {
                                         stateManager.selectedRole = UserRole.ALUMNO
-                                        stateManager.currentScreen = AppScreen.STUDENT_HOME
+                                        stateManager.clearRegistration()
+                                        stateManager.currentScreen = AppScreen.LOGIN
                                     } else {
                                         stateManager.regError = response.mensaje
                                     }

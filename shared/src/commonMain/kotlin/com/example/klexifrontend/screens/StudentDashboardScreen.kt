@@ -1,4 +1,4 @@
-package com.example.klexifrontend.screens
+﻿package com.example.klexifrontend.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -178,7 +178,7 @@ private fun MobileStudentDashboard(stateManager: AppStateManager) {
                         }
                     }
                     IconButton(
-                        onClick = { stateManager.currentScreen = AppScreen.ROLE_SELECTION },
+                        onClick = { stateManager.cerrarSesionSegura() },
                         modifier = Modifier
                             .size(40.dp)
                             .clip(CircleShape)
@@ -241,7 +241,7 @@ private fun DesktopStudentDashboard(stateManager: AppStateManager) {
                 SidebarNavItem("📊", "Mi Avance", active = false) { stateManager.currentScreen = AppScreen.TUTOR_PANEL }
                 SidebarNavItem("🏆", "Logros", active = false) { stateManager.currentScreen = AppScreen.KLEXI_SHOP }
                 SidebarNavItem("🏪", "Tienda", active = false) { stateManager.currentScreen = AppScreen.KLEXI_SHOP }
-                SidebarNavItem("⚙️", "Configuración", active = false) { stateManager.currentScreen = AppScreen.ROLE_SELECTION }
+                SidebarNavItem("🚪", "Cerrar sesión", active = false) { stateManager.cerrarSesionSegura() }
             }
         }
 
@@ -526,3 +526,5 @@ private fun HeaderTab(label: String, active: Boolean, onClick: () -> Unit) {
         )
     }
 }
+
+
