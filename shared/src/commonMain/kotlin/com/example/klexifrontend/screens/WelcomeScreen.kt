@@ -75,9 +75,14 @@ fun WelcomeScreen(stateManager: AppStateManager) {
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "Klexi",
-                    fontSize = 54.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    text = buildAnnotatedString {
+                        withStyle(SpanStyle(fontSize = 54.sp, fontWeight = FontWeight.ExtraBold)) {
+                            append("Klexi\n")
+                        }
+                        withStyle(SpanStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold)) {
+                            append("Cesar")
+                        }
+                    },
                     color = KlexiColors.TextDark
                 )
 
