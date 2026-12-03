@@ -80,7 +80,7 @@ fun WelcomeScreen(stateManager: AppStateManager) {
                             append("Klexi\n")
                         }
                         withStyle(SpanStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold)) {
-                            append("Cesar")
+                            append("CesarFg")
                         }
                     },
                     color = KlexiColors.TextDark
