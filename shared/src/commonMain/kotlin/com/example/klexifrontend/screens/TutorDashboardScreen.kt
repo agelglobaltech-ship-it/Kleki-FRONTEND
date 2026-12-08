@@ -65,25 +65,36 @@ fun TutorDashboardScreen(stateManager: AppStateManager) {
                     color = KlexiColors.TextDark
                 )
 
-                // Notification Bell with Badge for Tutor
-                Box(modifier = Modifier.clickable { showTutorNotifModal = true }) {
-                    IconButton(
-                        onClick = { showTutorNotifModal = true },
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(Color.White)
-                            .shadow(2.dp, CircleShape)
-                    ) {
-                        Text("🔔", fontSize = 20.sp)
-                    }
-                    if (stateManager.tutorNotifications.isNotEmpty()) {
-                        Badge(
-                            modifier = Modifier.align(Alignment.TopEnd),
-                            containerColor = Color(0xFFEF4444)
+                // Notification Bell & Logout Button for Tutor
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(modifier = Modifier.clickable { showTutorNotifModal = true }) {
+                        IconButton(
+                            onClick = { showTutorNotifModal = true },
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .background(Color.White)
+                                .shadow(2.dp, CircleShape)
                         ) {
-                            Text("${stateManager.tutorNotifications.size}", color = Color.White, fontSize = 9.sp)
+                            Text("🔔", fontSize = 20.sp)
                         }
+                        if (stateManager.tutorNotifications.isNotEmpty()) {
+                            Badge(
+                                modifier = Modifier.align(Alignment.TopEnd),
+                                containerColor = Color(0xFFEF4444)
+                            ) {
+                                Text("${stateManager.tutorNotifications.size}", color = Color.White, fontSize = 9.sp)
+                            }
+                        }
+                    }
+
+                    Button(
+                        onClick = { stateManager.logout() },
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
+                        modifier = Modifier.height(40.dp)
+                    ) {
+                        Text("Cerrar Sesión 🚪", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }

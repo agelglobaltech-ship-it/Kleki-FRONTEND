@@ -71,14 +71,13 @@ fun TherapistDashboardScreen(stateManager: AppStateManager) {
                     )
                 }
 
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .background(KlexiColors.PurpleLight),
-                    contentAlignment = Alignment.Center
+                Button(
+                    onClick = { stateManager.logout() },
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
+                    modifier = Modifier.height(40.dp)
                 ) {
-                    Text("👩‍⚕️", fontSize = 24.sp)
+                    Text("Cerrar Sesión 🚪", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
 
