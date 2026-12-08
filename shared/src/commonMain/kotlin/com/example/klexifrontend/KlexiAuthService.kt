@@ -190,6 +190,10 @@ object KlexiAuthService {
         }
     }
 
+    fun setToken(token: String?) {
+        tokenSesion = token
+    }
+
     // CONSULTAR TOKEN ACTUAL
 
     fun obtenerToken(): String? {

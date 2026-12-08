@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.sp
 import com.example.klexifrontend.components.KlexiButton
 import com.example.klexifrontend.components.KlexiChameleon
 import com.example.klexifrontend.components.PlatformBackground
+import com.example.klexifrontend.components.RainbowKlexiText
 import com.example.klexifrontend.models.UserProfile
 import com.example.klexifrontend.models.UserRole
 import com.example.klexifrontend.network.KlexiAuthService
@@ -93,14 +94,8 @@ fun LoginScreen(stateManager: AppStateManager) {
                         .verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    // Title Klexi
-                    Text(
-                        text = "Klexi",
-                        fontSize = 42.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = KlexiColors.TextDark,
-                        textAlign = TextAlign.Center
-                    )
+                    // Rainbow Title Klexi
+                    RainbowKlexiText(fontSize = 44.sp)
 
                     Spacer(modifier = Modifier.height(8.dp))
 
@@ -129,7 +124,7 @@ fun LoginScreen(stateManager: AppStateManager) {
 
                     // Quick Select Test Profiles Bar
                     Text(
-                        text = "Perfiles de Prueba Rapidos:",
+                        text = "Perfiles de Prueba Rápidos:",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = KlexiColors.TextMuted
@@ -141,22 +136,46 @@ fun LoginScreen(stateManager: AppStateManager) {
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        TestProfileChip("👧 Galilea", username == "galilea", modifier = Modifier.weight(1f)) {
+                        TestProfileChip(
+                            label = "👧 Galilea",
+                            isSelected = username == "galilea",
+                            activeColor = Color(0xFFA855F7),
+                            bgColor = Color(0xFFF3E8FF),
+                            modifier = Modifier.weight(1f)
+                        ) {
                             username = "galilea"
                             password = "Klexi123456*"
                             stateManager.selectedRole = UserRole.ALUMNO
                         }
-                        TestProfileChip("👨‍👩‍👧 Alejandro", username == "alejandro", modifier = Modifier.weight(1f)) {
+                        TestProfileChip(
+                            label = "👨‍👩‍👧 Alejandro",
+                            isSelected = username == "alejandro",
+                            activeColor = Color(0xFF0284C7),
+                            bgColor = Color(0xFFE0F2FE),
+                            modifier = Modifier.weight(1f)
+                        ) {
                             username = "alejandro"
                             password = "Klexi123456*"
                             stateManager.selectedRole = UserRole.TUTOR
                         }
-                        TestProfileChip("👩‍⚕️ Dr. Cesar", username == "cesar", modifier = Modifier.weight(1f)) {
+                        TestProfileChip(
+                            label = "👩‍⚕️ Dr. Cesar",
+                            isSelected = username == "cesar",
+                            activeColor = Color(0xFF16A34A),
+                            bgColor = Color(0xFFDCFCE7),
+                            modifier = Modifier.weight(1f)
+                        ) {
                             username = "cesar"
                             password = "Klexi123456*"
                             stateManager.selectedRole = UserRole.TERAPEUTA
                         }
-                        TestProfileChip("👨‍💼 Allyson", username == "allyson", modifier = Modifier.weight(1f)) {
+                        TestProfileChip(
+                            label = "👨‍💼 Allyson",
+                            isSelected = username == "allyson",
+                            activeColor = Color(0xFFD97706),
+                            bgColor = Color(0xFFFEF3C7),
+                            modifier = Modifier.weight(1f)
+                        ) {
                             username = "allyson"
                             password = "Klexi123456*"
                             stateManager.selectedRole = UserRole.ADMIN
@@ -282,6 +301,7 @@ fun LoginScreen(stateManager: AppStateManager) {
                                             else -> Triple(UserRole.ALUMNO, "Galilea Tamayo", "Alejandro Lopez")
                                         }
 
+                                        KlexiAuthService.setToken("token_demo_${targetRole.name.lowercase()}")
                                         stateManager.selectedRole = targetRole
                                         stateManager.currentUser = UserProfile(
                                             id = "test_${targetRole.name.lowercase()}",
@@ -351,20 +371,23 @@ fun LoginScreen(stateManager: AppStateManager) {
 private fun TestProfileChip(
     label: String,
     isSelected: Boolean,
+    activeColor: Color,
+    bgColor: Color,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
     Surface(
         modifier = modifier
-            .height(40.dp)
+            .height(42.dp)
             .border(
-                width = if (isSelected) 2.dp else 1.dp,
-                color = if (isSelected) KlexiColors.PurplePrimary else KlexiColors.CardBorder,
-                shape = RoundedCornerShape(12.dp)
+                width = if (isSelected) 2.5.dp else 1.dp,
+                color = if (isSelected) activeColor else KlexiColors.CardBorder,
+                shape = RoundedCornerShape(14.dp)
             )
             .clickable { onClick() },
-        shape = RoundedCornerShape(12.dp),
-        color = if (isSelected) KlexiColors.PurpleLight else KlexiColors.CardBackground
+        shape = RoundedCornerShape(14.dp),
+        color = if (isSelected) bgColor else Color.White,
+        shadowElevation = if (isSelected) 4.dp else 1.dp
     ) {
         Box(
             modifier = Modifier.fillMaxSize(),
@@ -373,8 +396,8 @@ private fun TestProfileChip(
             Text(
                 text = label,
                 fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                color = if (isSelected) KlexiColors.PurplePrimary else KlexiColors.TextDark,
+                fontWeight = FontWeight.ExtraBold,
+                color = if (isSelected) activeColor else KlexiColors.TextDark,
                 textAlign = TextAlign.Center,
                 maxLines = 1
             )

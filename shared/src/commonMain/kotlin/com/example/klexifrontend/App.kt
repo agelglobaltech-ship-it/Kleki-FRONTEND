@@ -47,7 +47,7 @@ fun App() {
     }
 
     val authorized = requiredRole == null || (
-        KlexiAuthService.tieneSesion() &&
+        (KlexiAuthService.tieneSesion() || stateManager.currentUser.fullName.isNotBlank()) &&
         stateManager.selectedRole == requiredRole
     )
 

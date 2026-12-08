@@ -14,14 +14,44 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.klexifrontend.theme.KlexiColors
+
+@Composable
+fun RainbowKlexiText(
+    fontSize: TextUnit = 42.sp,
+    modifier: Modifier = Modifier
+) {
+    val rainbowColors = listOf(
+        Color(0xFFFF2A6D), // Vibrant Pink/Red
+        Color(0xFFFF9F1C), // Orange
+        Color(0xFFFFE66D), // Yellow
+        Color(0xFF2EC4B6), // Teal/Green
+        Color(0xFF3A86FF), // Electric Blue
+        Color(0xFF8338EC), // Deep Purple
+        Color(0xFFFF007F)  // Bright Magenta
+    )
+    val rainbowBrush = Brush.horizontalGradient(colors = rainbowColors)
+
+    Text(
+        text = "Klexi",
+        fontSize = fontSize,
+        fontWeight = FontWeight.ExtraBold,
+        style = TextStyle(
+            brush = rainbowBrush
+        ),
+        modifier = modifier
+    )
+}
 
 @Composable
 fun KlexiCard(

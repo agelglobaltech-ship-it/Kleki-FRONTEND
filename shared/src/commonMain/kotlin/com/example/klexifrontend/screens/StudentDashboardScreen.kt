@@ -38,7 +38,7 @@ fun StudentDashboardScreen(stateManager: AppStateManager) {
 }
 
 // ----------------------------------------------------
-// MOBILE STUDENT DASHBOARD
+// MOBILE STUDENT DASHBOARD (Image 2)
 // ----------------------------------------------------
 @Composable
 private fun MobileStudentDashboard(stateManager: AppStateManager) {
@@ -48,31 +48,76 @@ private fun MobileStudentDashboard(stateManager: AppStateManager) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(bottom = 60.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Column(
+            // Top Header matching Image 2
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .padding(top = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                // Top Header Logo + Notification Bell
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Spacer(modifier = Modifier.width(40.dp))
-
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Klexi", fontSize = 40.sp, fontWeight = FontWeight.ExtraBold, color = KlexiColors.TextDark)
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("⭐", fontSize = 26.sp)
+                // Left: Avatar + ¡Hola, Galilea! + Nivel 1
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(50.dp)
+                            .clip(CircleShape)
+                            .background(Color.White)
+                            .border(2.dp, KlexiColors.PurplePrimary, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("👧", fontSize = 30.sp)
                     }
 
-                    // Notification Bell Button with Badge
+                    Spacer(modifier = Modifier.width(10.dp))
+
+                    Column {
+                        Text(
+                            text = "¡Hola, Galilea!",
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = KlexiColors.TextDark
+                        )
+                        Text(
+                            text = "Nivel ${stateManager.currentUser.level}",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = KlexiColors.TextMuted
+                        )
+                    }
+                }
+
+                // Right: Star Points Badge + Notification Bell
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    // Points Badge
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = Color.White,
+                        shadowElevation = 2.dp
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("⭐", fontSize = 15.sp)
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "${stateManager.currentUser.points}",
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = KlexiColors.TextDark
+                            )
+                        }
+                    }
+
+                    // Notification Bell with Badge
                     Box(modifier = Modifier.clickable { showNotificationModal = true }) {
                         IconButton(
                             onClick = { showNotificationModal = true },
@@ -80,143 +125,182 @@ private fun MobileStudentDashboard(stateManager: AppStateManager) {
                                 .size(44.dp)
                                 .clip(CircleShape)
                                 .background(Color.White)
+                                .shadow(2.dp, CircleShape)
                         ) {
-                            Text("🔔", fontSize = 22.sp)
+                            Text("🔔", fontSize = 20.sp)
                         }
                         if (stateManager.studentNotifications.isNotEmpty()) {
                             Badge(
                                 modifier = Modifier.align(Alignment.TopEnd),
                                 containerColor = Color(0xFFEF4444)
                             ) {
-                                Text("${stateManager.studentNotifications.size}", color = Color.White, fontSize = 10.sp)
+                                Text("${stateManager.studentNotifications.size}", color = Color.White, fontSize = 9.sp)
                             }
                         }
                     }
                 }
+            }
 
-                Text("Aprende • Juega • Avanza", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = KlexiColors.PurplePrimary)
+            Spacer(modifier = Modifier.height(4.dp))
 
-                Spacer(modifier = Modifier.height(8.dp))
+            // Center Mascot Klexi
+            KlexiChameleon(
+                size = 150.dp,
+                equippedAccessory = stateManager.equippedAccessory,
+                isCheering = true
+            )
 
-                // Mascot Klexi Center Hero
-                KlexiChameleon(
-                    size = 170.dp,
-                    equippedAccessory = stateManager.equippedAccessory
-                )
-
-                // Greeting Speech Bubble
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth(0.9f)
-                        .shadow(4.dp, RoundedCornerShape(24.dp)),
-                    shape = RoundedCornerShape(24.dp),
-                    color = Color.White
+            // Speech Bubble Card
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth(0.9f)
+                    .shadow(4.dp, RoundedCornerShape(24.dp)),
+                shape = RoundedCornerShape(24.dp),
+                color = Color.White
+            ) {
+                Box(
+                    modifier = Modifier.padding(14.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("¡Hola, Galilea!", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = KlexiColors.TextDark)
-                            Text("¿Lista para una nueva aventura?", fontSize = 13.sp, color = KlexiColors.TextMuted)
-                        }
-                        IconButton(
-                            onClick = { stateManager.currentScreen = AppScreen.GAME_PLAY },
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(CircleShape)
-                                .background(KlexiColors.PurplePrimary)
-                        ) {
-                            Text("▶", fontSize = 20.sp, color = Color.White)
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // 4 Main Tiles (Juegos, Actividades, Logros, Tienda)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    ActionTile(
-                        title = "Juegos",
-                        emoji = "🎮",
-                        modifier = Modifier.weight(1f),
-                        onClick = { stateManager.currentScreen = AppScreen.GAME_PLAY }
-                    )
-                    ActionTile(
-                        title = "Actividades",
-                        emoji = "📖",
-                        modifier = Modifier.weight(1f),
-                        onClick = { stateManager.currentScreen = AppScreen.GAME_PLAY }
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    ActionTile(
-                        title = "Logros",
-                        emoji = "🏆",
-                        modifier = Modifier.weight(1f),
-                        onClick = { stateManager.currentScreen = AppScreen.KLEXI_SHOP }
-                    )
-                    ActionTile(
-                        title = "Tienda",
-                        emoji = "🏪",
-                        modifier = Modifier.weight(1f),
-                        onClick = { stateManager.currentScreen = AppScreen.KLEXI_SHOP }
+                    Text(
+                        text = "¿Lista para una nueva aventura?",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = KlexiColors.TextDark,
+                        textAlign = TextAlign.Center
                     )
                 }
             }
 
-            // Bottom Profile Stats Bar
-            Surface(
+            // Big Action Button: "Continuar aventura" matching Image 2
+            Button(
+                onClick = { stateManager.currentScreen = AppScreen.GAME_PLAY },
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .shadow(6.dp, RoundedCornerShape(24.dp)),
-                shape = RoundedCornerShape(24.dp),
-                color = KlexiColors.CardBackground
+                    .fillMaxWidth(0.95f)
+                    .height(54.dp)
+                    .shadow(6.dp, RoundedCornerShape(27.dp)),
+                shape = RoundedCornerShape(27.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7C3AED))
             ) {
                 Row(
-                    modifier = Modifier.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.Center
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(46.dp)
-                                .clip(CircleShape)
-                                .background(KlexiColors.PurpleLight),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text("👧", fontSize = 28.sp)
-                        }
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Column {
-                            StarPointsBadge(
-                                level = stateManager.currentUser.level,
-                                points = stateManager.currentUser.points
-                            )
-                        }
-                    }
-                    IconButton(
-                        onClick = { stateManager.currentScreen = AppScreen.ROLE_SELECTION },
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(KlexiColors.PurpleLight)
+                    Text("▶️", fontSize = 18.sp)
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = "Continuar aventura",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                }
+            }
+
+            // 4 Colorful Main Cards (2x2 Grid matching Image 2)
+            Column(
+                modifier = Modifier.fillMaxWidth(0.95f),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    ColoredActionTile(
+                        title = "Juegos",
+                        emoji = "🎮",
+                        backgroundColor = Color(0xFF6C5CE7), // Purple
+                        modifier = Modifier.weight(1f)
                     ) {
-                        Text("⚙️", fontSize = 20.sp)
+                        stateManager.currentScreen = AppScreen.GAME_PLAY
+                    }
+
+                    ColoredActionTile(
+                        title = "Actividades",
+                        emoji = "📖",
+                        backgroundColor = Color(0xFF0D9488), // Teal Green
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        stateManager.currentScreen = AppScreen.GAME_PLAY
                     }
                 }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    ColoredActionTile(
+                        title = "Logros",
+                        emoji = "🏆",
+                        backgroundColor = Color(0xFFD97706), // Amber / Orange
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        stateManager.currentScreen = AppScreen.KLEXI_SHOP
+                    }
+
+                    ColoredActionTile(
+                        title = "Tienda",
+                        emoji = "🛍️",
+                        backgroundColor = Color(0xFFDB2777), // Pink / Rose
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        stateManager.currentScreen = AppScreen.KLEXI_SHOP
+                    }
+                }
+            }
+
+            // Bottom Progress Bar Card matching Image 2
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth(0.95f)
+                    .shadow(6.dp, RoundedCornerShape(24.dp)),
+                shape = RoundedCornerShape(24.dp),
+                color = Color.White
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = "Nivel ${stateManager.currentUser.level}",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = KlexiColors.TextDark
+                        )
+                        Text(
+                            text = "${stateManager.currentUser.points} / 200 pts",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = KlexiColors.TextDark
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    LinearProgressIndicator(
+                        progress = { stateManager.currentUser.points / 200f },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(10.dp)
+                            .clip(RoundedCornerShape(5.dp)),
+                        color = Color(0xFF7C3AED),
+                        trackColor = Color(0xFFE2E8F0)
+                    )
+                }
+            }
+
+            // Bottom Down Arrow Button
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(Color(0xFF1E293B)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("↓", fontSize = 18.sp, color = Color.White, fontWeight = FontWeight.Bold)
             }
         }
 
@@ -253,7 +337,6 @@ private fun DesktopStudentDashboard(stateManager: AppStateManager) {
                     .padding(20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // User Profile Header
                 Box(
                     modifier = Modifier
                         .size(80.dp)
@@ -274,7 +357,6 @@ private fun DesktopStudentDashboard(stateManager: AppStateManager) {
 
                 Spacer(modifier = Modifier.height(28.dp))
 
-                // Nav Items
                 SidebarNavItem("🏠", "Mi Panel", active = true) {}
                 SidebarNavItem("🎯", "Mis Metas", active = false) {}
                 SidebarNavItem("📊", "Mi Avance", active = false) { stateManager.currentScreen = AppScreen.TUTOR_PANEL }
@@ -291,7 +373,6 @@ private fun DesktopStudentDashboard(stateManager: AppStateManager) {
                 .fillMaxHeight()
                 .verticalScroll(rememberScrollState())
         ) {
-            // Top Nav Header Bar
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -309,7 +390,7 @@ private fun DesktopStudentDashboard(stateManager: AppStateManager) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         KlexiChameleon(size = 50.dp, equippedAccessory = stateManager.equippedAccessory)
                         Spacer(modifier = Modifier.width(12.dp))
-                        Text("Klexi", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = KlexiColors.PurplePrimary)
+                        RainbowKlexiText(fontSize = 28.sp)
                     }
 
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -320,7 +401,6 @@ private fun DesktopStudentDashboard(stateManager: AppStateManager) {
                         HeaderTab("Tienda", active = false) { stateManager.currentScreen = AppScreen.KLEXI_SHOP }
                     }
 
-                    // Bell Notification Button with Counter
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(
                             onClick = { showNotificationModal = true },
@@ -347,7 +427,7 @@ private fun DesktopStudentDashboard(stateManager: AppStateManager) {
                 }
             }
 
-            // Platform Hero Background with Winking Klexi
+            // Platform Hero Background
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -368,7 +448,6 @@ private fun DesktopStudentDashboard(stateManager: AppStateManager) {
 
                         Spacer(modifier = Modifier.width(20.dp))
 
-                        // Speech Bubble
                         Surface(
                             shape = RoundedCornerShape(24.dp),
                             color = Color.White,
@@ -392,14 +471,12 @@ private fun DesktopStudentDashboard(stateManager: AppStateManager) {
                 }
             }
 
-            // 3 Multi-card widgets (Tu progreso, Tus metas, Tus logros)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(24.dp),
                 horizontalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                // Card 1: Tu progreso
                 KlexiCard(modifier = Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("📊", fontSize = 24.sp)
@@ -432,7 +509,6 @@ private fun DesktopStudentDashboard(stateManager: AppStateManager) {
                     )
                 }
 
-                // Card 2: Tus metas
                 KlexiCard(modifier = Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("🎯", fontSize = 24.sp)
@@ -468,7 +544,6 @@ private fun DesktopStudentDashboard(stateManager: AppStateManager) {
                     }
                 }
 
-                // Card 3: Tus logros
                 KlexiCard(modifier = Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("🏆", fontSize = 24.sp)
@@ -503,9 +578,51 @@ private fun DesktopStudentDashboard(stateManager: AppStateManager) {
             }
         }
 
-        // Student Notification Modal
         if (showNotificationModal) {
             NotificationModal(stateManager) { showNotificationModal = false }
+        }
+    }
+}
+
+@Composable
+private fun ColoredActionTile(
+    title: String,
+    emoji: String,
+    backgroundColor: Color,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = modifier
+            .height(120.dp)
+            .shadow(6.dp, RoundedCornerShape(24.dp))
+            .clickable { onClick() },
+        shape = RoundedCornerShape(24.dp),
+        color = backgroundColor
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(52.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.25f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(emoji, fontSize = 28.sp)
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = title,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = Color.White
+            )
         }
     }
 }
@@ -590,38 +707,6 @@ private fun NotificationModal(stateManager: AppStateManager, onDismiss: () -> Un
     }
 }
 
-// Helper Components
-@Composable
-private fun ActionTile(title: String, emoji: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Surface(
-        modifier = modifier
-            .height(110.dp)
-            .shadow(4.dp, RoundedCornerShape(24.dp))
-            .border(2.dp, KlexiColors.CardBorder, RoundedCornerShape(24.dp))
-            .clickable { onClick() },
-        shape = RoundedCornerShape(24.dp),
-        color = Color.White
-    ) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .background(KlexiColors.PurpleLight),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(emoji, fontSize = 26.sp)
-            }
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
-        }
-    }
-}
-
 @Composable
 private fun SidebarNavItem(emoji: String, label: String, active: Boolean, onClick: () -> Unit) {
     Surface(
@@ -637,10 +722,10 @@ private fun SidebarNavItem(emoji: String, label: String, active: Boolean, onClic
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(emoji, fontSize = 20.sp)
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(10.dp))
             Text(
                 label,
-                fontSize = 16.sp,
+                fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
                 color = if (active) Color.White else KlexiColors.TextDark
             )
