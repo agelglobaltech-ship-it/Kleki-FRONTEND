@@ -11,6 +11,7 @@ import com.example.klexifrontend.models.KlexiShopItem
 import com.example.klexifrontend.models.StudentFailureReport
 import com.example.klexifrontend.models.StudentNotification
 import com.example.klexifrontend.models.TherapistNote
+import com.example.klexifrontend.models.TutorNotification
 import com.example.klexifrontend.models.UserProfile
 import com.example.klexifrontend.models.UserRole
 import com.example.klexifrontend.network.KlexiAuthService
@@ -165,6 +166,20 @@ class AppStateManager {
         )
         studentNotifications = listOf(newNotif) + studentNotifications
     }
+
+    // NOTIFICACIONES Y OBSERVACIONES DEL TUTOR (Alejandro Lopez)
+    var tutorNotifications by mutableStateOf(
+        listOf(
+            TutorNotification(
+                id = "1",
+                title = "Observación del Dr. Cesar (Lectura)",
+                message = "Excelente progreso en fluidez de lectura de palabras cortas y asociación de sonidos.",
+                icon = "📝",
+                timestamp = "Hoy, 10:30 AM",
+                area = "Lectura"
+            )
+        )
+    )
 
     // REPORTES AUTOMATICOS DE FALLOS PARA EL TERAPEUTA
     var studentFailureReports by mutableStateOf(
@@ -498,14 +513,32 @@ class AppStateManager {
 
     fun addTherapistNote(text: String, area: String, studentName: String = "Galilea Tamayo") {
         if (text.isNotBlank()) {
+            val cleanText = text.trim()
             val newNote = TherapistNote(
                 id = "${therapistNotes.size + 1}",
                 studentName = if (studentName.isBlank()) "Galilea Tamayo" else studentName,
                 date = "Hoy, 11:00 AM",
-                text = text.trim(),
+                text = cleanText,
                 area = area
             )
             therapistNotes = listOf(newNote) + therapistNotes
+
+            val tutorNotif = TutorNotification(
+                id = "${tutorNotifications.size + 1}",
+                title = "Nueva Observación del Dr. Cesar ($area)",
+                message = cleanText,
+                icon = "📝",
+                timestamp = "Ahora mismo",
+                area = area
+            )
+            tutorNotifications = listOf(tutorNotif) + tutorNotifications
+
+            addStudentNotification(
+                title = "Nueva Nota del Dr. Cesar 📝",
+                message = cleanText,
+                icon = "📝",
+                actionType = "NOTES"
+            )
         }
     }
 }

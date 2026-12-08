@@ -103,6 +103,15 @@ data class StudentNotification(
     val actionType: String? = null
 )
 
+data class TutorNotification(
+    val id: String,
+    val title: String,
+    val message: String,
+    val icon: String = "📝",
+    val timestamp: String = "Ahora mismo",
+    val area: String = "General"
+)
+
 data class AdminUserSummary(
     val id: String,
     val name: String,

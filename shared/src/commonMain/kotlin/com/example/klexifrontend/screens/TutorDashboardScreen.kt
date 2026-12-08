@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import com.example.klexifrontend.components.*
 import com.example.klexifrontend.state.AppScreen
 import com.example.klexifrontend.state.AppStateManager
@@ -26,6 +27,7 @@ import com.example.klexifrontend.theme.KlexiColors
 @Composable
 fun TutorDashboardScreen(stateManager: AppStateManager) {
     var selectedTab by remember { mutableStateOf(0) } // 0: Resumen, 1: Observaciones, 2: Recomendaciones
+    var showTutorNotifModal by remember { mutableStateOf(false) }
 
     val tutorName = stateManager.currentUser.tutorFullName ?: "Alejandro Lopez"
     val studentName = if (stateManager.currentUser.fullName.isNotBlank()) stateManager.currentUser.fullName else "Galilea Tamayo"
@@ -37,7 +39,7 @@ fun TutorDashboardScreen(stateManager: AppStateManager) {
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Header Top Bar
+            // Header Top Bar with Notification Bell
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -62,20 +64,32 @@ fun TutorDashboardScreen(stateManager: AppStateManager) {
                     color = KlexiColors.TextDark
                 )
 
-                IconButton(
-                    onClick = { },
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .background(Color.White)
-                ) {
-                    Text("⚙️", fontSize = 20.sp)
+                // Notification Bell with Badge for Tutor
+                Box(modifier = Modifier.clickable { showTutorNotifModal = true }) {
+                    IconButton(
+                        onClick = { showTutorNotifModal = true },
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(Color.White)
+                            .shadow(2.dp, CircleShape)
+                    ) {
+                        Text("🔔", fontSize = 20.sp)
+                    }
+                    if (stateManager.tutorNotifications.isNotEmpty()) {
+                        Badge(
+                            modifier = Modifier.align(Alignment.TopEnd),
+                            containerColor = Color(0xFFEF4444)
+                        ) {
+                            Text("${stateManager.tutorNotifications.size}", color = Color.White, fontSize = 9.sp)
+                        }
+                    }
                 }
             }
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Main Card (Image 3 Right & Image 9 Left)
+            // Main Card
             Surface(
                 modifier = Modifier
                     .fillMaxWidth(0.95f)
@@ -147,7 +161,6 @@ fun TutorDashboardScreen(stateManager: AppStateManager) {
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
-                                // Chart Box
                                 Surface(
                                     modifier = Modifier
                                         .weight(1.2f)
@@ -164,7 +177,6 @@ fun TutorDashboardScreen(stateManager: AppStateManager) {
                                     }
                                 }
 
-                                // Áreas a reforzar Box
                                 Surface(
                                     modifier = Modifier
                                         .weight(1f)
@@ -184,7 +196,7 @@ fun TutorDashboardScreen(stateManager: AppStateManager) {
                         }
 
                         1 -> {
-                            // Observaciones Content (Notas del Dr. Cesar)
+                            // Observaciones Content (Notas y comentarios en tiempo real del Dr. Cesar)
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -208,13 +220,14 @@ fun TutorDashboardScreen(stateManager: AppStateManager) {
 
                                 Spacer(modifier = Modifier.height(12.dp))
 
-                                if (stateManager.therapistNotes.isEmpty()) {
+                                if (stateManager.therapistNotes.isEmpty() && stateManager.tutorNotifications.isEmpty()) {
                                     Text(
                                         "No hay observaciones registradas aún.",
                                         fontSize = 14.sp,
                                         color = KlexiColors.TextMuted
                                     )
                                 } else {
+                                    // Combine therapistNotes and tutorNotifications
                                     stateManager.therapistNotes.forEach { note ->
                                         Surface(
                                             modifier = Modifier
@@ -304,6 +317,76 @@ fun TutorDashboardScreen(stateManager: AppStateManager) {
                                     }
                                 }
                             }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Tutor Notification Modal
+        if (showTutorNotifModal) {
+            Dialog(onDismissRequest = { showTutorNotifModal = false }) {
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth(0.95f)
+                        .shadow(12.dp, RoundedCornerShape(28.dp)),
+                    shape = RoundedCornerShape(28.dp),
+                    color = Color.White
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .padding(20.dp)
+                            .verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("🔔 Notificaciones del Dr. Cesar", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = KlexiColors.TextDark)
+                            IconButton(onClick = { showTutorNotifModal = false }) {
+                                Text("✕", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        if (stateManager.tutorNotifications.isEmpty()) {
+                            Text("No hay notificaciones nuevas.", fontSize = 14.sp, color = KlexiColors.TextMuted)
+                        } else {
+                            stateManager.tutorNotifications.forEach { notif ->
+                                Surface(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 6.dp),
+                                    shape = RoundedCornerShape(18.dp),
+                                    color = KlexiColors.CardBackground
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(14.dp),
+                                        verticalAlignment = Alignment.Top
+                                    ) {
+                                        Text(notif.icon, fontSize = 28.sp)
+                                        Spacer(modifier = Modifier.width(12.dp))
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(notif.title, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = KlexiColors.TextDark)
+                                            Text(notif.message, fontSize = 13.sp, color = KlexiColors.TextMuted, modifier = Modifier.padding(vertical = 4.dp))
+                                            Text("Área: ${notif.area} • ${notif.timestamp}", fontSize = 10.sp, color = KlexiColors.PurplePrimary, fontWeight = FontWeight.Bold)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        OutlinedButton(
+                            onClick = { showTutorNotifModal = false },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(20.dp)
+                        ) {
+                            Text("Cerrar", fontSize = 14.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
