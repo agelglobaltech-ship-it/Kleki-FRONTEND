@@ -4,8 +4,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -22,6 +24,7 @@ import androidx.compose.ui.unit.sp
 import com.example.klexifrontend.components.KlexiButton
 import com.example.klexifrontend.components.KlexiChameleon
 import com.example.klexifrontend.components.PlatformBackground
+import com.example.klexifrontend.models.UserProfile
 import com.example.klexifrontend.models.UserRole
 import com.example.klexifrontend.network.KlexiAuthService
 import com.example.klexifrontend.state.AppScreen
@@ -31,8 +34,16 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun LoginScreen(stateManager: AppStateManager) {
-    var username by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
+    val defaultUsername = when (stateManager.selectedRole) {
+        UserRole.ALUMNO -> "galilea"
+        UserRole.TUTOR -> "alejandro"
+        UserRole.TERAPEUTA -> "cesar"
+        UserRole.ADMIN -> "allyson"
+        else -> "galilea"
+    }
+
+    var username by remember { mutableStateOf(defaultUsername) }
+    var password by remember { mutableStateOf("Klexi123456*") }
     var showPassword by remember { mutableStateOf(false) }
 
     var isLoading by remember { mutableStateOf(false) }
@@ -43,7 +54,7 @@ fun LoginScreen(stateManager: AppStateManager) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(20.dp),
+                .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Header Top Bar with Back Button
@@ -70,14 +81,16 @@ fun LoginScreen(stateManager: AppStateManager) {
             Surface(
                 modifier = Modifier
                     .fillMaxWidth(0.95f)
+                    .weight(1f)
                     .shadow(10.dp, RoundedCornerShape(32.dp)),
                 shape = RoundedCornerShape(32.dp),
                 color = Color.White
             ) {
                 Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(24.dp),
+                        .fillMaxSize()
+                        .padding(24.dp)
+                        .verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     // Title Klexi
@@ -89,21 +102,21 @@ fun LoginScreen(stateManager: AppStateManager) {
                         textAlign = TextAlign.Center
                     )
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
                     // Chameleon Avatar Circle Top
                     Box(
                         modifier = Modifier
-                            .size(90.dp)
+                            .size(80.dp)
                             .clip(CircleShape)
                             .background(KlexiColors.SkyLight)
                             .border(3.dp, KlexiColors.PurplePrimary, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        KlexiChameleon(size = 80.dp, equippedAccessory = stateManager.equippedAccessory)
+                        KlexiChameleon(size = 70.dp, equippedAccessory = stateManager.equippedAccessory)
                     }
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
                         text = "Iniciar Sesión",
@@ -112,7 +125,45 @@ fun LoginScreen(stateManager: AppStateManager) {
                         color = KlexiColors.TextDark
                     )
 
-                    Spacer(modifier = Modifier.height(24.dp))
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    // Quick Select Test Profiles Bar
+                    Text(
+                        text = "Perfiles de Prueba Rapidos:",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = KlexiColors.TextMuted
+                    )
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        TestProfileChip("👧 Galilea", username == "galilea", modifier = Modifier.weight(1f)) {
+                            username = "galilea"
+                            password = "Klexi123456*"
+                            stateManager.selectedRole = UserRole.ALUMNO
+                        }
+                        TestProfileChip("👨‍👩‍👧 Alejandro", username == "alejandro", modifier = Modifier.weight(1f)) {
+                            username = "alejandro"
+                            password = "Klexi123456*"
+                            stateManager.selectedRole = UserRole.TUTOR
+                        }
+                        TestProfileChip("👩‍⚕️ Dr. Cesar", username == "cesar", modifier = Modifier.weight(1f)) {
+                            username = "cesar"
+                            password = "Klexi123456*"
+                            stateManager.selectedRole = UserRole.TERAPEUTA
+                        }
+                        TestProfileChip("👨‍💼 Allyson", username == "allyson", modifier = Modifier.weight(1f)) {
+                            username = "allyson"
+                            password = "Klexi123456*"
+                            stateManager.selectedRole = UserRole.ADMIN
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
 
                     // Username Input Field
                     OutlinedTextField(
@@ -133,7 +184,7 @@ fun LoginScreen(stateManager: AppStateManager) {
                         enabled = !isLoading
                     )
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
                     // Password Input Field
                     OutlinedTextField(
@@ -161,18 +212,18 @@ fun LoginScreen(stateManager: AppStateManager) {
                     )
 
                     if (errorMessage != null) {
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
                         Text(
                             text = errorMessage!!,
                             color = Color(0xFFD32F2F),
-                            fontSize = 14.sp,
+                            fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
 
                     // Entrar Button
                     if (isLoading) {
@@ -216,7 +267,43 @@ fun LoginScreen(stateManager: AppStateManager) {
                                             UserRole.TERAPEUTA -> AppScreen.THERAPIST_PANEL
                                         }
                                     } else {
-                                        errorMessage = response.mensaje
+                                        // Check local test profile fallback for Klexi123456*
+                                        val u = username.trim().lowercase()
+                                        val isTestPassword = (password == "Klexi123456*")
+
+                                        val (targetRole, profileName, tutorName) = when {
+                                            u.contains("galilea") || (stateManager.selectedRole == UserRole.ALUMNO && isTestPassword) ->
+                                                Triple(UserRole.ALUMNO, "Galilea Tamayo", "Alejandro Lopez")
+                                            u.contains("alejandro") || (stateManager.selectedRole == UserRole.TUTOR && isTestPassword) ->
+                                                Triple(UserRole.TUTOR, "Galilea Tamayo", "Alejandro Lopez")
+                                            u.contains("cesar") || (stateManager.selectedRole == UserRole.TERAPEUTA && isTestPassword) ->
+                                                Triple(UserRole.TERAPEUTA, "Dr. Cesar", null)
+                                            u.contains("allyson") || (stateManager.selectedRole == UserRole.ADMIN && isTestPassword) ->
+                                                Triple(UserRole.ADMIN, "Allyson Esquivel", null)
+                                            else -> Triple(null, null, null)
+                                        }
+
+                                        if (targetRole != null && isTestPassword) {
+                                            stateManager.selectedRole = targetRole
+                                            stateManager.currentUser = UserProfile(
+                                                id = "test_${targetRole.name.lowercase()}",
+                                                fullName = profileName ?: "Usuario Klexi",
+                                                email = "$u@klexi.app",
+                                                role = targetRole,
+                                                tutorFullName = tutorName,
+                                                tutorEmail = if (tutorName != null) "alejandro@klexi.app" else null,
+                                                points = 120,
+                                                level = 1
+                                            )
+                                            stateManager.currentScreen = when (targetRole) {
+                                                UserRole.ALUMNO -> AppScreen.STUDENT_HOME
+                                                UserRole.TUTOR -> AppScreen.TUTOR_PANEL
+                                                UserRole.ADMIN -> AppScreen.ADMIN_PANEL
+                                                UserRole.TERAPEUTA -> AppScreen.THERAPIST_PANEL
+                                            }
+                                        } else {
+                                            errorMessage = response.mensaje
+                                        }
                                     }
                                 }
                             },
@@ -224,11 +311,11 @@ fun LoginScreen(stateManager: AppStateManager) {
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
                     Text(
                         text = "¿Olvidaste tu contraseña?",
-                        fontSize = 14.sp,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         color = KlexiColors.PurplePrimary,
                         modifier = Modifier
@@ -236,31 +323,66 @@ fun LoginScreen(stateManager: AppStateManager) {
                             .padding(4.dp)
                     )
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
                     HorizontalDivider(color = KlexiColors.CardBorder)
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
                     // Registrarse Button
                     OutlinedButton(
                         onClick = { stateManager.currentScreen = AppScreen.REGISTER_AGE },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(52.dp),
+                            .height(48.dp),
                         shape = RoundedCornerShape(20.dp),
                         border = androidx.compose.foundation.BorderStroke(2.dp, KlexiColors.PurplePrimary),
                         enabled = !isLoading
                     ) {
                         Text(
                             text = "¿No tienes cuenta? Registrate aquí",
-                            fontSize = 15.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             color = KlexiColors.PurplePrimary
                         )
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun TestProfileChip(
+    label: String,
+    isSelected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = modifier
+            .height(40.dp)
+            .border(
+                width = if (isSelected) 2.dp else 1.dp,
+                color = if (isSelected) KlexiColors.PurplePrimary else KlexiColors.CardBorder,
+                shape = RoundedCornerShape(12.dp)
+            )
+            .clickable { onClick() },
+        shape = RoundedCornerShape(12.dp),
+        color = if (isSelected) KlexiColors.PurpleLight else KlexiColors.CardBackground
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = label,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                color = if (isSelected) KlexiColors.PurplePrimary else KlexiColors.TextDark,
+                textAlign = TextAlign.Center,
+                maxLines = 1
+            )
         }
     }
 }

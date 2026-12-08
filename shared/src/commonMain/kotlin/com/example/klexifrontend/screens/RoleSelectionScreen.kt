@@ -79,14 +79,14 @@ fun RoleSelectionScreen(stateManager: AppStateManager) {
 
                     Spacer(modifier = Modifier.height(28.dp))
 
-                    // 3 Role Cards in Responsive Layout
+                    // 4 Distinct Role Cards (Alumno, Tutor, Terapeuta, Admin)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         RoleCard(
                             title = "Usuario",
-                            subtitle = "(Alumno)",
+                            subtitle = "Galilea Tamayo",
                             emoji = "👧",
                             modifier = Modifier.weight(1f),
                             onClick = {
@@ -97,7 +97,7 @@ fun RoleSelectionScreen(stateManager: AppStateManager) {
 
                         RoleCard(
                             title = "Tutor",
-                            subtitle = "(Padres)",
+                            subtitle = "Alejandro Lopez",
                             emoji = "👨‍👩‍👧",
                             modifier = Modifier.weight(1f),
                             onClick = {
@@ -107,9 +107,20 @@ fun RoleSelectionScreen(stateManager: AppStateManager) {
                         )
 
                         RoleCard(
-                            title = "Otros",
-                            subtitle = "(Admin/Terapeuta)",
-                            emoji = "⚙️",
+                            title = "Terapeuta",
+                            subtitle = "Dr. Cesar",
+                            emoji = "👩‍⚕️",
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                stateManager.selectedRole = UserRole.TERAPEUTA
+                                stateManager.currentScreen = AppScreen.LOGIN
+                            }
+                        )
+
+                        RoleCard(
+                            title = "Admin",
+                            subtitle = "Allyson Esquivel",
+                            emoji = "👨‍💼",
                             modifier = Modifier.weight(1f),
                             onClick = {
                                 stateManager.selectedRole = UserRole.ADMIN
