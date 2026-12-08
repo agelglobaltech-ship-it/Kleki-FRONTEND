@@ -148,29 +148,12 @@ class AppStateManager {
     // VALIDACION DE CONTRASENA
 
     fun validatePassword(password: String): Boolean {
-
-        val lengthOk = password.length in 12..128
-
-        val upperOk = password.any {
-            it.isUpperCase()
-        }
-
-        val digitOk = password.any {
-            it.isDigit()
-        }
-
-        val specialChars = setOf(
-            '*', '#', '$', '%', '@', '!'
-        )
-
-        val specialOk = password.any {
-            it in specialChars
-        }
-
-        return lengthOk &&
-                upperOk &&
-                digitOk &&
-                specialOk
+        val lengthOk = password.length >= 8
+        val upperOk = password.any { it.isUpperCase() }
+        val digitOk = password.any { it.isDigit() }
+        val specialChars = setOf('*', '#', '$', '%', '&', '@', '!')
+        val specialOk = password.any { it in specialChars }
+        return lengthOk && upperOk && digitOk && specialOk
     }
 
     // DESHABILITAR REGISTRO LOCAL

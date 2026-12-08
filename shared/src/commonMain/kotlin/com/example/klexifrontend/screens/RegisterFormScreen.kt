@@ -197,10 +197,10 @@ fun RegisterFormScreen(stateManager: AppStateManager) {
                             fontWeight = FontWeight.Bold,
                             color = KlexiColors.TextDark
                         )
-                        PasswordRuleItem("Entre 12 y 128 caracteres", stateManager.regPassword.length in 12..128)
+                        PasswordRuleItem("Mínimo 8 caracteres", stateManager.regPassword.length >= 8)
                         PasswordRuleItem("Al menos 1 letra mayúscula", stateManager.regPassword.any { it.isUpperCase() })
                         PasswordRuleItem("Al menos 1 dígito numérico", stateManager.regPassword.any { it.isDigit() })
-                        PasswordRuleItem("1 carácter especial (*#$%@)", stateManager.regPassword.any { it in setOf('*', '#', '$', '%', '@') })
+                        PasswordRuleItem("1 carácter especial (*#$%&)", stateManager.regPassword.any { it in setOf('*', '#', '$', '%', '&', '@', '!') })
                     }
 
                     // If Minor, Tutor Registration Section
@@ -283,10 +283,10 @@ fun RegisterFormScreen(stateManager: AppStateManager) {
                                 }
 
                                 val pass = stateManager.regPassword
-                                val passValid = pass.length in 12..128 &&
+                                val passValid = pass.length >= 8 &&
                                         pass.any { it.isUpperCase() } &&
                                         pass.any { it.isDigit() } &&
-                                        pass.any { it in setOf('*', '#', '$', '%', '@') }
+                                        pass.any { it in setOf('*', '#', '$', '%', '&', '@', '!') }
 
                                 if (!passValid) {
                                     stateManager.regError = "La contraseña no cumple con todas las reglas"

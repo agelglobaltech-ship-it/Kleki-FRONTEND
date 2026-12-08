@@ -80,15 +80,16 @@ fun LoginScreen(stateManager: AppStateManager) {
                         .padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    // Title Klexi and Galilea in Black color
+                    // Title Klexi
                     Text(
-                        text = "Galilea",
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.Black,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(bottom = 12.dp)
+                        text = "Klexi",
+                        fontSize = 42.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = KlexiColors.TextDark,
+                        textAlign = TextAlign.Center
                     )
+
+                    Spacer(modifier = Modifier.height(10.dp))
 
                     // Chameleon Avatar Circle Top
                     Box(
@@ -103,32 +104,6 @@ fun LoginScreen(stateManager: AppStateManager) {
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
-
-                    // Título Klexi
-                    Text(
-                        text = "Klexi",
-                        fontSize = 36.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = KlexiColors.TextDark
-                    )
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    // Etiqueta Alex
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = KlexiColors.PurpleLight
-                    ) {
-                        Text(
-                            text = "Alex",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = KlexiColors.PurplePrimary,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
 
                     Text(
                         text = "Iniciar Sesión",
@@ -274,11 +249,12 @@ fun LoginScreen(stateManager: AppStateManager) {
                             .fillMaxWidth()
                             .height(52.dp),
                         shape = RoundedCornerShape(20.dp),
-                        border = androidx.compose.foundation.BorderStroke(2.dp, KlexiColors.PurplePrimary)
+                        border = androidx.compose.foundation.BorderStroke(2.dp, KlexiColors.PurplePrimary),
+                        enabled = !isLoading
                     ) {
                         Text(
-                            text = "Crear cuenta nueva",
-                            fontSize = 16.sp,
+                            text = "¿No tienes cuenta? Registrate aquí",
+                            fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = KlexiColors.PurplePrimary
                         )
