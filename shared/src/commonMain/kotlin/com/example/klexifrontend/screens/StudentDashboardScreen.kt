@@ -38,7 +38,7 @@ fun StudentDashboardScreen(stateManager: AppStateManager) {
 }
 
 // ----------------------------------------------------
-// MOBILE STUDENT DASHBOARD (Image 2)
+// MOBILE STUDENT DASHBOARD
 // ----------------------------------------------------
 @Composable
 private fun MobileStudentDashboard(stateManager: AppStateManager) {
@@ -77,7 +77,7 @@ private fun MobileStudentDashboard(stateManager: AppStateManager) {
 
                     Column {
                         Text(
-                            text = "¡Hola, Galilea!",
+                            text = "¡Hola, ${stateManager.currentUser.fullName}!",
                             fontSize = 17.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = KlexiColors.TextDark
@@ -96,7 +96,6 @@ private fun MobileStudentDashboard(stateManager: AppStateManager) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    // Points Badge
                     Surface(
                         shape = RoundedCornerShape(20.dp),
                         color = Color.White,
@@ -117,7 +116,6 @@ private fun MobileStudentDashboard(stateManager: AppStateManager) {
                         }
                     }
 
-                    // Notification Bell with Badge
                     Box(modifier = Modifier.clickable { showNotificationModal = true }) {
                         IconButton(
                             onClick = { showNotificationModal = true },
@@ -172,7 +170,7 @@ private fun MobileStudentDashboard(stateManager: AppStateManager) {
                 }
             }
 
-            // Big Action Button: "Continuar aventura" matching Image 2
+            // Big Action Button: "Continuar aventura"
             Button(
                 onClick = { stateManager.currentScreen = AppScreen.GAME_PLAY },
                 modifier = Modifier
@@ -197,7 +195,7 @@ private fun MobileStudentDashboard(stateManager: AppStateManager) {
                 }
             }
 
-            // 4 Colorful Main Cards (2x2 Grid matching Image 2)
+            // 4 Colorful Main Cards (2x2 Grid)
             Column(
                 modifier = Modifier.fillMaxWidth(0.95f),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -209,7 +207,7 @@ private fun MobileStudentDashboard(stateManager: AppStateManager) {
                     ColoredActionTile(
                         title = "Juegos",
                         emoji = "🎮",
-                        backgroundColor = Color(0xFF6C5CE7), // Purple
+                        backgroundColor = Color(0xFF6C5CE7),
                         modifier = Modifier.weight(1f)
                     ) {
                         stateManager.currentScreen = AppScreen.GAME_PLAY
@@ -218,7 +216,7 @@ private fun MobileStudentDashboard(stateManager: AppStateManager) {
                     ColoredActionTile(
                         title = "Actividades",
                         emoji = "📖",
-                        backgroundColor = Color(0xFF0D9488), // Teal Green
+                        backgroundColor = Color(0xFF0D9488),
                         modifier = Modifier.weight(1f)
                     ) {
                         stateManager.currentScreen = AppScreen.GAME_PLAY
@@ -232,7 +230,7 @@ private fun MobileStudentDashboard(stateManager: AppStateManager) {
                     ColoredActionTile(
                         title = "Logros",
                         emoji = "🏆",
-                        backgroundColor = Color(0xFFD97706), // Amber / Orange
+                        backgroundColor = Color(0xFFD97706),
                         modifier = Modifier.weight(1f)
                     ) {
                         stateManager.currentScreen = AppScreen.KLEXI_SHOP
@@ -241,7 +239,7 @@ private fun MobileStudentDashboard(stateManager: AppStateManager) {
                     ColoredActionTile(
                         title = "Tienda",
                         emoji = "🛍️",
-                        backgroundColor = Color(0xFFDB2777), // Pink / Rose
+                        backgroundColor = Color(0xFFDB2777),
                         modifier = Modifier.weight(1f)
                     ) {
                         stateManager.currentScreen = AppScreen.KLEXI_SHOP
@@ -249,7 +247,7 @@ private fun MobileStudentDashboard(stateManager: AppStateManager) {
                 }
             }
 
-            // Bottom Progress Bar Card matching Image 2
+            // Bottom Progress Bar Card
             Surface(
                 modifier = Modifier
                     .fillMaxWidth(0.95f)
@@ -291,20 +289,8 @@ private fun MobileStudentDashboard(stateManager: AppStateManager) {
                     )
                 }
             }
-
-            // Bottom Down Arrow Button
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(Color(0xFF1E293B)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("↓", fontSize = 18.sp, color = Color.White, fontWeight = FontWeight.Bold)
-            }
         }
 
-        // Student Notification Modal
         if (showNotificationModal) {
             NotificationModal(stateManager) { showNotificationModal = false }
         }
@@ -312,24 +298,27 @@ private fun MobileStudentDashboard(stateManager: AppStateManager) {
 }
 
 // ----------------------------------------------------
-// DESKTOP STUDENT DASHBOARD
+// DESKTOP STUDENT DASHBOARD (With Interactive Tabs: Mi Panel, Mis Metas, Mi Avance, Logros, Tienda, Configuración)
 // ----------------------------------------------------
 @Composable
 private fun DesktopStudentDashboard(stateManager: AppStateManager) {
     var showNotificationModal by remember { mutableStateOf(false) }
+    var selectedDesktopTab by remember { mutableStateOf("Mi Panel") }
+    var editedStudentName by remember { mutableStateOf(stateManager.currentUser.fullName) }
+    var saveMessage by remember { mutableStateOf<String?>(null) }
 
     Row(
         modifier = Modifier
             .fillMaxSize()
             .background(KlexiColors.SkyLight)
     ) {
-        // Left Sidebar (Navigation)
+        // Left Sidebar (Navigation matching user's image)
         Surface(
             modifier = Modifier
                 .width(240.dp)
                 .fillMaxHeight()
                 .shadow(4.dp),
-            color = KlexiColors.PurpleLight
+            color = Color(0xFFF3E8FF)
         ) {
             Column(
                 modifier = Modifier
@@ -350,19 +339,26 @@ private fun DesktopStudentDashboard(stateManager: AppStateManager) {
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                Text("Galilea Tamayo", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
+                Text(stateManager.currentUser.fullName, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
                 Text("Tutor: Alejandro Lopez", fontSize = 12.sp, color = KlexiColors.TextMuted)
                 Spacer(modifier = Modifier.height(6.dp))
                 StarPointsBadge(level = stateManager.currentUser.level, points = stateManager.currentUser.points)
 
                 Spacer(modifier = Modifier.height(28.dp))
 
-                SidebarNavItem("🏠", "Mi Panel", active = true) {}
-                SidebarNavItem("🎯", "Mis Metas", active = false) {}
-                SidebarNavItem("📊", "Mi Avance", active = false) { stateManager.currentScreen = AppScreen.TUTOR_PANEL }
-                SidebarNavItem("🏆", "Logros", active = false) { stateManager.currentScreen = AppScreen.KLEXI_SHOP }
-                SidebarNavItem("🏪", "Tienda", active = false) { stateManager.currentScreen = AppScreen.KLEXI_SHOP }
-                SidebarNavItem("⚙️", "Configuración", active = false) { stateManager.currentScreen = AppScreen.ROLE_SELECTION }
+                // Navigation Sidebar Items
+                SidebarNavItem("🏠", "Mi Panel", selectedDesktopTab == "Mi Panel") { selectedDesktopTab = "Mi Panel" }
+                SidebarNavItem("🎯", "Mis Metas", selectedDesktopTab == "Mis Metas") { selectedDesktopTab = "Mis Metas" }
+                SidebarNavItem("📊", "Mi Avance", selectedDesktopTab == "Mi Avance") { selectedDesktopTab = "Mi Avance" }
+                SidebarNavItem("🏆", "Logros", selectedDesktopTab == "Logros") {
+                    selectedDesktopTab = "Logros"
+                    stateManager.currentScreen = AppScreen.KLEXI_SHOP
+                }
+                SidebarNavItem("🏪", "Tienda", selectedDesktopTab == "Tienda") {
+                    selectedDesktopTab = "Tienda"
+                    stateManager.currentScreen = AppScreen.KLEXI_SHOP
+                }
+                SidebarNavItem("⚙️", "Configuración", selectedDesktopTab == "Configuración") { selectedDesktopTab = "Configuración" }
             }
         }
 
@@ -427,152 +423,322 @@ private fun DesktopStudentDashboard(stateManager: AppStateManager) {
                 }
             }
 
-            // Platform Hero Background
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(200.dp)
-            ) {
-                PlatformBackground(showBottomGround = true, groundHeight = 40.dp) {
+            // Tab Content Switcher
+            when (selectedDesktopTab) {
+                "Mi Panel" -> {
+                    // Platform Hero Background
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(200.dp)
+                    ) {
+                        PlatformBackground(showBottomGround = true, groundHeight = 40.dp) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 30.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                KlexiChameleon(
+                                    size = 160.dp,
+                                    equippedAccessory = stateManager.equippedAccessory,
+                                    isCheering = true
+                                )
+
+                                Spacer(modifier = Modifier.width(20.dp))
+
+                                Surface(
+                                    shape = RoundedCornerShape(24.dp),
+                                    color = Color.White,
+                                    shadowElevation = 4.dp
+                                ) {
+                                    Column(modifier = Modifier.padding(18.dp)) {
+                                        Text(
+                                            "¡Hola, ${stateManager.currentUser.fullName}!",
+                                            fontSize = 24.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = KlexiColors.TextDark
+                                        )
+                                        Text(
+                                            "Sigue aprendiendo con Klexi y el Dr. Cesar ❤️",
+                                            fontSize = 16.sp,
+                                            color = KlexiColors.PurplePrimary
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                     Row(
                         modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 30.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                            .fillMaxWidth()
+                            .padding(24.dp),
+                        horizontalArrangement = Arrangement.spacedBy(20.dp)
                     ) {
-                        KlexiChameleon(
-                            size = 160.dp,
-                            equippedAccessory = stateManager.equippedAccessory,
-                            isCheering = true
-                        )
+                        KlexiCard(modifier = Modifier.weight(1f)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("📊", fontSize = 24.sp)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Tu progreso", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
+                            }
 
-                        Spacer(modifier = Modifier.width(20.dp))
+                            Spacer(modifier = Modifier.height(16.dp))
 
-                        Surface(
-                            shape = RoundedCornerShape(24.dp),
-                            color = Color.White,
-                            shadowElevation = 4.dp
-                        ) {
-                            Column(modifier = Modifier.padding(18.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceAround
+                            ) {
+                                DonutProgressChart(percentage = 78, size = 110.dp)
+
+                                Column {
+                                    LegendItem(color = Color(0xFF22C55E), label = "Lectura")
+                                    LegendItem(color = Color(0xFFA855F7), label = "Escritura")
+                                    LegendItem(color = Color(0xFFFB923C), label = "Comprensión")
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(16.dp))
+
+                            KlexiButton(
+                                text = "Ver detalle  ➔",
+                                onClick = { stateManager.currentScreen = AppScreen.TUTOR_PANEL },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+
+                        KlexiCard(modifier = Modifier.weight(1f)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("🎯", fontSize = 24.sp)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Tus metas", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
+                            }
+
+                            Spacer(modifier = Modifier.height(20.dp))
+
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(16.dp),
+                                color = KlexiColors.PurpleLight
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(16.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Text("Leer un cuento sin errores", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
+                                    Spacer(modifier = Modifier.height(12.dp))
+                                    LinearProgressIndicator(
+                                        progress = { 0.6f },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(12.dp)
+                                            .clip(RoundedCornerShape(6.dp)),
+                                        color = Color(0xFF22C55E),
+                                        trackColor = Color.White
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text("3 / 5 ⭐", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = KlexiColors.PurplePrimary)
+                                }
+                            }
+                        }
+
+                        KlexiCard(modifier = Modifier.weight(1f)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("🏆", fontSize = 24.sp)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Tus logros", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
+                            }
+
+                            Spacer(modifier = Modifier.height(16.dp))
+
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text("¡Excelente!", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = KlexiColors.TextDark)
                                 Text(
-                                    "¡Hola, Galilea!",
-                                    fontSize = 24.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = KlexiColors.TextDark
+                                    "Has desbloqueado nuevos accesorios para Klexi",
+                                    fontSize = 13.sp,
+                                    color = KlexiColors.TextMuted,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(vertical = 8.dp)
                                 )
-                                Text(
-                                    "Sigue aprendiendo con Klexi y el Dr. Cesar ❤️",
-                                    fontSize = 16.sp,
-                                    color = KlexiColors.PurplePrimary
+
+                                Spacer(modifier = Modifier.height(8.dp))
+
+                                KlexiButton(
+                                    text = "Ver tienda  ➔",
+                                    onClick = { stateManager.currentScreen = AppScreen.KLEXI_SHOP },
+                                    modifier = Modifier.fillMaxWidth()
                                 )
                             }
                         }
                     }
                 }
-            }
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp),
-                horizontalArrangement = Arrangement.spacedBy(20.dp)
-            ) {
-                KlexiCard(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("📊", fontSize = 24.sp)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Tu progreso", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceAround
+                "Mis Metas" -> {
+                    // Mis Metas: Lo que necesitamos que logre el usuario
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(28.dp)
                     ) {
-                        DonutProgressChart(percentage = 78, size = 110.dp)
+                        Text("🎯 Metas de Aprendizaje de ${stateManager.currentUser.fullName}", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = KlexiColors.TextDark)
+                        Text("Objetivos pedagógicos y de lectura asignados por el Dr. Cesar", fontSize = 14.sp, color = KlexiColors.TextMuted)
 
-                        Column {
-                            LegendItem(color = Color(0xFF22C55E), label = "Lectura")
-                            LegendItem(color = Color(0xFFA855F7), label = "Escritura")
-                            LegendItem(color = Color(0xFFFB923C), label = "Comprensión")
-                        }
-                    }
+                        Spacer(modifier = Modifier.height(20.dp))
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                        val metas = listOf(
+                            Triple("Meta 1: Leer un cuento sin errores", 0.60f, "3 / 5 cuentos leídos"),
+                            Triple("Meta 2: Completar los 4 niveles de juegos de palabras", 1.0f, "4 / 4 completados ⭐"),
+                            Triple("Meta 3: Identificar y asociar vocales y sílabas complejas", 0.80f, "8 / 10 completados"),
+                            Triple("Meta 4: Practicar 15 minutos diarios de lectura guiada", 0.71f, "5 / 7 días completados")
+                        )
 
-                    KlexiButton(
-                        text = "Ver detalle  ➔",
-                        onClick = { stateManager.currentScreen = AppScreen.TUTOR_PANEL },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-
-                KlexiCard(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("🎯", fontSize = 24.sp)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Tus metas", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
-                    }
-
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        color = KlexiColors.PurpleLight
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text("Leer un cuento sin errores", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
-                            Spacer(modifier = Modifier.height(12.dp))
-                            LinearProgressIndicator(
-                                progress = { 0.6f },
+                        metas.forEach { (title, progress, status) ->
+                            Surface(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(12.dp)
-                                    .clip(RoundedCornerShape(6.dp)),
-                                color = Color(0xFF22C55E),
-                                trackColor = Color.White
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text("3 / 5 ⭐", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = KlexiColors.PurplePrimary)
+                                    .padding(vertical = 8.dp),
+                                shape = RoundedCornerShape(20.dp),
+                                color = Color.White,
+                                shadowElevation = 3.dp
+                            ) {
+                                Column(modifier = Modifier.padding(18.dp)) {
+                                    Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
+                                    Spacer(modifier = Modifier.height(10.dp))
+                                    LinearProgressIndicator(
+                                        progress = { progress },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(12.dp)
+                                            .clip(RoundedCornerShape(6.dp)),
+                                        color = if (progress >= 1f) Color(0xFF16A34A) else KlexiColors.PurplePrimary,
+                                        trackColor = Color(0xFFF1F5F9)
+                                    )
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Text(status, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = KlexiColors.PurplePrimary)
+                                }
+                            }
                         }
                     }
                 }
 
-                KlexiCard(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("🏆", fontSize = 24.sp)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Tus logros", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
+                "Mi Avance" -> {
+                    // Mi Avance: Gráfica colorida con porcentaje de cómo va subiendo o disminuyendo cada avance
                     Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(28.dp)
                     ) {
-                        Text("¡Excelente!", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = KlexiColors.TextDark)
-                        Text(
-                            "Has desbloqueado nuevos accesorios para Klexi",
-                            fontSize = 13.sp,
-                            color = KlexiColors.TextMuted,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(vertical = 8.dp)
+                        Text("📊 Gráfica de Avances y Porcentajes", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = KlexiColors.TextDark)
+                        Text("Evolución semanal de rendimiento por área de desarrollo", fontSize = 14.sp, color = KlexiColors.TextMuted)
+
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        val avances = listOf(
+                            Quad("📖 Lectura y Decodificación", 0.85f, "+12% esta semana", Color(0xFF22C55E)),
+                            Quad("✍️ Escritura y Trazos", 0.70f, "+8% esta semana", Color(0xFFA855F7)),
+                            Quad("🧠 Comprensión de Textos", 0.75f, "+15% esta semana", Color(0xFFFB923C)),
+                            Quad("⚡ Fluidez Fonológica", 0.80f, "-3% ajuste reciente", Color(0xFFEF4444))
                         )
 
-                        Spacer(modifier = Modifier.height(8.dp))
+                        avances.forEach { (area, percentage, trend, color) ->
+                            Surface(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 8.dp),
+                                shape = RoundedCornerShape(20.dp),
+                                color = Color.White,
+                                shadowElevation = 3.dp
+                            ) {
+                                Column(modifier = Modifier.padding(18.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(area, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
+                                        Text("${(percentage * 100).toInt()}%", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = color)
+                                    }
+                                    Spacer(modifier = Modifier.height(10.dp))
+                                    LinearProgressIndicator(
+                                        progress = { percentage },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(14.dp)
+                                            .clip(RoundedCornerShape(7.dp)),
+                                        color = color,
+                                        trackColor = Color(0xFFF1F5F9)
+                                    )
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Text(trend, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = color)
+                                }
+                            }
+                        }
+                    }
+                }
 
-                        KlexiButton(
-                            text = "Ver tienda  ➔",
-                            onClick = { stateManager.currentScreen = AppScreen.KLEXI_SHOP },
-                            modifier = Modifier.fillMaxWidth()
-                        )
+                "Configuración" -> {
+                    // Configuración: Modificar su nombre
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(28.dp)
+                    ) {
+                        Text("⚙️ Configuración del Perfil", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = KlexiColors.TextDark)
+                        Text("Actualiza tu información personal en Klexi", fontSize = 14.sp, color = KlexiColors.TextMuted)
+
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(24.dp),
+                            color = Color.White,
+                            shadowElevation = 4.dp
+                        ) {
+                            Column(modifier = Modifier.padding(24.dp)) {
+                                Text("Modificar Nombre del Alumno", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
+                                Spacer(modifier = Modifier.height(14.dp))
+
+                                OutlinedTextField(
+                                    value = editedStudentName,
+                                    onValueChange = {
+                                        editedStudentName = it
+                                        saveMessage = null
+                                    },
+                                    label = { Text("Nombre Completo") },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(16.dp),
+                                    singleLine = true
+                                )
+
+                                Spacer(modifier = Modifier.height(16.dp))
+
+                                if (saveMessage != null) {
+                                    Text(
+                                        text = saveMessage!!,
+                                        color = Color(0xFF16A34A),
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 14.sp
+                                    )
+                                    Spacer(modifier = Modifier.height(10.dp))
+                                }
+
+                                KlexiButton(
+                                    text = "Guardar Cambios 💾",
+                                    onClick = {
+                                        if (editedStudentName.isNotBlank()) {
+                                            stateManager.currentUser = stateManager.currentUser.copy(
+                                                fullName = editedStudentName.trim()
+                                            )
+                                            saveMessage = "¡Nombre actualizado con éxito!"
+                                        }
+                                    },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -583,6 +749,9 @@ private fun DesktopStudentDashboard(stateManager: AppStateManager) {
         }
     }
 }
+
+// Quad data class helper
+private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
 
 @Composable
 private fun ColoredActionTile(
