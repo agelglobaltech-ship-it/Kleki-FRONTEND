@@ -1,6 +1,8 @@
 ﻿package com.example.klexifrontend.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -27,6 +29,7 @@ fun TherapistDashboardScreen(stateManager: AppStateManager) {
     var showAddNoteDialog by remember { mutableStateOf(false) }
     var noteText by remember { mutableStateOf("") }
     var noteArea by remember { mutableStateOf("Lectura") }
+    var selectedStudent by remember { mutableStateOf("Galilea Tamayo") }
 
     PlatformBackground(showBottomGround = true) {
         Column(
@@ -53,12 +56,20 @@ fun TherapistDashboardScreen(stateManager: AppStateManager) {
                     Text("←", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
                 }
 
-                Text(
-                    text = "Panel Terapeuta",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = KlexiColors.TextDark
-                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = "Panel Terapeuta",
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = KlexiColors.TextDark
+                    )
+                    Text(
+                        text = "Dr. Cesar",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = KlexiColors.PurplePrimary
+                    )
+                }
 
                 Box(
                     modifier = Modifier
@@ -73,7 +84,7 @@ fun TherapistDashboardScreen(stateManager: AppStateManager) {
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Main Therapist Card (Image 9 Right)
+            // Main Therapist Card
             Surface(
                 modifier = Modifier
                     .fillMaxWidth(0.95f)
@@ -89,56 +100,91 @@ fun TherapistDashboardScreen(stateManager: AppStateManager) {
                         .verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    // Patient Selector & Progress
-                    Row(
+                    // Active Patient Header Card
+                    Surface(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        shape = RoundedCornerShape(20.dp),
+                        color = KlexiColors.CardBackground
                     ) {
-                        Column {
-                            Text("Paciente Activo:", fontSize = 12.sp, color = KlexiColors.TextMuted)
-                            Text(stateManager.currentUser.fullName, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column {
+                                Text("Alumno en Seguimiento:", fontSize = 12.sp, color = KlexiColors.TextMuted)
+                                Text(
+                                    text = "Galilea Tamayo",
+                                    fontSize = 20.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = KlexiColors.TextDark
+                                )
+                                Text(
+                                    text = "Tutor responsable: Alejandro Lopez",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = KlexiColors.PurplePrimary
+                                )
+                            }
+                            StarPointsBadge(level = 1, points = 120)
                         }
-                        StarPointsBadge(level = stateManager.currentUser.level, points = stateManager.currentUser.points)
                     }
 
                     Spacer(modifier = Modifier.height(20.dp))
 
-                    // Progress Donut & Areas Row
+                    // Progress Donut & Skill Areas
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("Avance de usuarios", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
+                            Text("Avance de Galilea", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
                             Spacer(modifier = Modifier.height(10.dp))
-                            DonutProgressChart(percentage = 78, size = 120.dp)
+                            DonutProgressChart(percentage = 78, size = 110.dp)
                         }
 
                         Column {
-                            Text("Áreas a reforzar", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
-                            Spacer(modifier = Modifier.height(10.dp))
-                            LegendItem(color = Color(0xFFEAB308), label = "Lectura")
-                            LegendItem(color = Color(0xFFEF4444), label = "Escritura")
-                            LegendItem(color = Color(0xFFA855F7), label = "Comprensión")
+                            Text("Áreas Evaluadas", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            LegendItem(color = Color(0xFF22C55E), label = "Lectura (85%)")
+                            LegendItem(color = Color(0xFFA855F7), label = "Escritura (70%)")
+                            LegendItem(color = Color(0xFFFB923C), label = "Comprensión (75%)")
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(24.dp))
+                    Spacer(modifier = Modifier.height(20.dp))
 
-                    // Add Notes Button
+                    // Monthly Evolution Bar Chart
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(20.dp),
+                        color = KlexiColors.CardBackground
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp)) {
+                            Text("Evolución Mensual del Desempeño", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            SimpleBarChart(data = listOf(35f, 45f, 60f, 70f, 78f, 85f), barColor = KlexiColors.PurplePrimary)
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text("Últimos 6 meses de sesiones", fontSize = 11.sp, color = KlexiColors.TextMuted)
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    // Action Button: Zona de Comentarios
                     KlexiButton(
-                        text = "Agregar notas  📝",
+                        text = "Publicar Observaciones al Tutor  📝",
                         onClick = { showAddNoteDialog = true },
                         modifier = Modifier.fillMaxWidth()
                     )
 
                     Spacer(modifier = Modifier.height(20.dp))
 
+                    // Section Title
                     Text(
-                        text = "Notas y Diagnósticos Registrados",
-                        fontSize = 18.sp,
+                        text = "Observaciones Enviadas a Alejandro Lopez y Galilea",
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = KlexiColors.TextDark,
                         modifier = Modifier.align(Alignment.Start)
@@ -157,13 +203,32 @@ fun TherapistDashboardScreen(stateManager: AppStateManager) {
                             Column(modifier = Modifier.padding(14.dp)) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text("Área: ${note.area}", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = KlexiColors.PurplePrimary)
-                                    Text(note.date, fontSize = 12.sp, color = KlexiColors.TextMuted)
+                                    Surface(
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = KlexiColors.PurpleLight
+                                    ) {
+                                        Text(
+                                            text = note.area,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = KlexiColors.PurplePrimary,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                        )
+                                    }
+                                    Text(note.date, fontSize = 11.sp, color = KlexiColors.TextMuted)
                                 }
-                                Spacer(modifier = Modifier.height(4.dp))
+                                Spacer(modifier = Modifier.height(6.dp))
                                 Text(note.text, fontSize = 14.sp, color = KlexiColors.TextDark)
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = "✓ Visible para: Alejandro Lopez (Tutor) y Galilea Tamayo",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF16A34A)
+                                )
                             }
                         }
                     }
@@ -171,7 +236,7 @@ fun TherapistDashboardScreen(stateManager: AppStateManager) {
             }
         }
 
-        // Add Notes Dialog
+        // Add Notes / Observation Dialog
         if (showAddNoteDialog) {
             Dialog(onDismissRequest = { showAddNoteDialog = false }) {
                 Surface(
@@ -185,14 +250,67 @@ fun TherapistDashboardScreen(stateManager: AppStateManager) {
                         modifier = Modifier.padding(20.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text("Agregar Nota para el Tutor", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
+                        Text(
+                            text = "Zona de Comentarios y Observaciones",
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = KlexiColors.TextDark,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                        Text(
+                            text = "Terapeuta: Dr. Cesar",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = KlexiColors.PurplePrimary
+                        )
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        // Category Selector
+                        Text(
+                            text = "Selecciona el área:",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = KlexiColors.TextDark,
+                            modifier = Modifier.align(Alignment.Start)
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            listOf("Lectura", "Escritura", "Comprensión").forEach { area ->
+                                val isSel = noteArea == area
+                                Surface(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(36.dp)
+                                        .border(
+                                            1.dp,
+                                            if (isSel) KlexiColors.PurplePrimary else KlexiColors.CardBorder,
+                                            RoundedCornerShape(12.dp)
+                                        )
+                                        .clickable { noteArea = area },
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = if (isSel) KlexiColors.PurpleLight else Color.White
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text(
+                                            text = area,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (isSel) KlexiColors.PurplePrimary else KlexiColors.TextDark
+                                        )
+                                    }
+                                }
+                            }
+                        }
 
                         Spacer(modifier = Modifier.height(14.dp))
 
                         OutlinedTextField(
                             value = noteText,
                             onValueChange = { noteText = it },
-                            label = { Text("Escribe las observaciones y recomendaciones...") },
+                            label = { Text("Escribe las observaciones para Alejandro (Padre) y Galilea...") },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(120.dp),
@@ -213,9 +331,13 @@ fun TherapistDashboardScreen(stateManager: AppStateManager) {
                             }
 
                             KlexiButton(
-                                text = "Guardar",
+                                text = "Enviar  💬",
                                 onClick = {
-                                    stateManager.addTherapistNote(noteText, noteArea)
+                                    stateManager.addTherapistNote(
+                                        text = noteText,
+                                        area = noteArea,
+                                        studentName = selectedStudent
+                                    )
                                     noteText = ""
                                     showAddNoteDialog = false
                                 },
@@ -228,4 +350,3 @@ fun TherapistDashboardScreen(stateManager: AppStateManager) {
         }
     }
 }
-

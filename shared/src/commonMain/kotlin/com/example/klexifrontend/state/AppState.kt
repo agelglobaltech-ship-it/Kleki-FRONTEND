@@ -139,10 +139,25 @@ class AppStateManager {
         emptyList<AdminUserSummary>()
     )
 
-    // NOTAS DE TERAPEUTAS
+    // NOTAS DE TERAPEUTAS (Inicializadas con seguimiento para Galilea Tamayo por el Dr. Cesar)
 
     var therapistNotes by mutableStateOf(
-        emptyList<TherapistNote>()
+        listOf(
+            TherapistNote(
+                id = "1",
+                studentName = "Galilea Tamayo",
+                date = "Hoy, 10:30 AM",
+                text = "Excelente progreso en fluidez de lectura de palabras cortas y asociación de sonidos. Se recomienda continuar con ejercicios de sílabas trabadas.",
+                area = "Lectura"
+            ),
+            TherapistNote(
+                id = "2",
+                studentName = "Galilea Tamayo",
+                date = "Ayer",
+                text = "Sugerencia terapéutica: Practicar juegos de rimas y completar palabras 15 minutos diarios para fortalecer la comprensión de textos y escritura.",
+                area = "Comprensión"
+            )
+        )
     )
 
     // VALIDACION DE CONTRASENA
@@ -405,31 +420,17 @@ class AppStateManager {
     }
 
     // NOTAS LOCALES DEL TERAPEUTA
-    // Pendiente de persistencia y autorizacion remota
 
-    fun addTherapistNote(text: String, area: String) {
-
-        if (!KlexiAuthService.tieneSesion()) {
-            logout()
-            return
-        }
-
-        if (selectedRole != UserRole.TERAPEUTA) {
-            return
-        }
-
+    fun addTherapistNote(text: String, area: String, studentName: String = "Galilea Tamayo") {
         if (text.isNotBlank()) {
-
             val newNote = TherapistNote(
                 id = "${therapistNotes.size + 1}",
-                studentName = currentUser.fullName,
-                date = "Hoy",
-                text = text,
+                studentName = if (studentName.isBlank()) "Galilea Tamayo" else studentName,
+                date = "Hoy, 11:00 AM",
+                text = text.trim(),
                 area = area
             )
-
-            therapistNotes =
-                listOf(newNote) + therapistNotes
+            therapistNotes = listOf(newNote) + therapistNotes
         }
     }
 }

@@ -27,6 +27,9 @@ import com.example.klexifrontend.theme.KlexiColors
 fun TutorDashboardScreen(stateManager: AppStateManager) {
     var selectedTab by remember { mutableStateOf(0) } // 0: Resumen, 1: Observaciones, 2: Recomendaciones
 
+    val tutorName = stateManager.currentUser.tutorFullName ?: "Alejandro Lopez"
+    val studentName = if (stateManager.currentUser.fullName.isNotBlank()) stateManager.currentUser.fullName else "Galilea Tamayo"
+
     PlatformBackground(showBottomGround = true) {
         Column(
             modifier = Modifier
@@ -100,20 +103,21 @@ fun TutorDashboardScreen(stateManager: AppStateManager) {
                                 .background(KlexiColors.PurpleLight),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text("👩‍🏫", fontSize = 36.sp)
+                            Text("👨‍👩‍👧", fontSize = 36.sp)
                         }
                         Spacer(modifier = Modifier.width(14.dp))
                         Column {
                             Text(
-                                text = stateManager.currentUser.tutorFullName ?: "María García",
+                                text = tutorName,
                                 fontSize = 22.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = KlexiColors.TextDark
                             )
                             Text(
-                                text = "Tutor de ${stateManager.currentUser.fullName}",
+                                text = "Tutor de $studentName",
                                 fontSize = 14.sp,
-                                color = KlexiColors.TextMuted
+                                fontWeight = FontWeight.Bold,
+                                color = KlexiColors.PurplePrimary
                             )
                         }
                     }
@@ -154,9 +158,9 @@ fun TutorDashboardScreen(stateManager: AppStateManager) {
                                     Column(modifier = Modifier.padding(14.dp)) {
                                         Text("Avance general", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
                                         Spacer(modifier = Modifier.height(10.dp))
-                                        SimpleBarChart(data = listOf(20f, 35f, 45f, 60f, 78f, 90f))
+                                        SimpleBarChart(data = listOf(35f, 45f, 60f, 70f, 78f, 85f))
                                         Spacer(modifier = Modifier.height(6.dp))
-                                        Text("Últimos 6 meses", fontSize = 11.sp, color = KlexiColors.TextMuted)
+                                        Text("Últimos 6 meses de $studentName", fontSize = 11.sp, color = KlexiColors.TextMuted)
                                     }
                                 }
 
@@ -171,32 +175,72 @@ fun TutorDashboardScreen(stateManager: AppStateManager) {
                                     Column(modifier = Modifier.padding(14.dp)) {
                                         Text("Áreas a reforzar", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
                                         Spacer(modifier = Modifier.height(10.dp))
-                                        LegendItem(color = Color(0xFF86EFAC), label = "Lectura")
-                                        LegendItem(color = Color(0xFFA855F7), label = "Escritura")
-                                        LegendItem(color = Color(0xFFFB923C), label = "Comprensión")
+                                        LegendItem(color = Color(0xFF22C55E), label = "Lectura (85%)")
+                                        LegendItem(color = Color(0xFFA855F7), label = "Escritura (70%)")
+                                        LegendItem(color = Color(0xFFFB923C), label = "Comprensión (75%)")
                                     }
                                 }
                             }
                         }
 
                         1 -> {
-                            // Observaciones Content
+                            // Observaciones Content (Notas del Dr. Cesar)
                             Column(modifier = Modifier.fillMaxWidth()) {
-                                Text("Observaciones del Terapeuta", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
-                                Spacer(modifier = Modifier.height(12.dp))
-                                stateManager.therapistNotes.forEach { note ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text("Observaciones del Dr. Cesar", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
                                     Surface(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(vertical = 6.dp),
-                                        shape = RoundedCornerShape(16.dp),
-                                        color = KlexiColors.CardBackground
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = KlexiColors.PurpleLight
                                     ) {
-                                        Row(modifier = Modifier.padding(12.dp)) {
-                                            Text("✓ ", color = Color(0xFF22C55E), fontWeight = FontWeight.Bold)
-                                            Column {
-                                                Text(note.text, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = KlexiColors.TextDark)
-                                                Text("${note.area} • ${note.date}", fontSize = 11.sp, color = KlexiColors.TextMuted)
+                                        Text(
+                                            text = "Terapeuta: Dr. Cesar",
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = KlexiColors.PurplePrimary,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                        )
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.height(12.dp))
+
+                                if (stateManager.therapistNotes.isEmpty()) {
+                                    Text(
+                                        "No hay observaciones registradas aún.",
+                                        fontSize = 14.sp,
+                                        color = KlexiColors.TextMuted
+                                    )
+                                } else {
+                                    stateManager.therapistNotes.forEach { note ->
+                                        Surface(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(vertical = 6.dp),
+                                            shape = RoundedCornerShape(16.dp),
+                                            color = KlexiColors.CardBackground
+                                        ) {
+                                            Row(modifier = Modifier.padding(14.dp)) {
+                                                Text("✓ ", color = Color(0xFF22C55E), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                                                Column {
+                                                    Row(
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        horizontalArrangement = Arrangement.SpaceBetween
+                                                    ) {
+                                                        Text(
+                                                            text = "Área: ${note.area}",
+                                                            fontSize = 13.sp,
+                                                            fontWeight = FontWeight.Bold,
+                                                            color = KlexiColors.PurplePrimary
+                                                        )
+                                                        Text(note.date, fontSize = 11.sp, color = KlexiColors.TextMuted)
+                                                    }
+                                                    Spacer(modifier = Modifier.height(4.dp))
+                                                    Text(note.text, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = KlexiColors.TextDark)
+                                                }
                                             }
                                         }
                                     }
@@ -206,25 +250,57 @@ fun TutorDashboardScreen(stateManager: AppStateManager) {
 
                         2 -> {
                             // Recomendaciones Content
-                            Surface(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(20.dp),
-                                color = KlexiColors.CardBackground
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(16.dp),
-                                    verticalAlignment = Alignment.Top
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                Text("Recomendaciones Terapéuticas", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
+
+                                Spacer(modifier = Modifier.height(12.dp))
+
+                                stateManager.therapistNotes.firstOrNull()?.let { note ->
+                                    Surface(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(20.dp),
+                                        color = KlexiColors.CardBackground
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(16.dp),
+                                            verticalAlignment = Alignment.Top
+                                        ) {
+                                            Text("💡", fontSize = 28.sp)
+                                            Spacer(modifier = Modifier.width(12.dp))
+                                            Column {
+                                                Text("Sugerencia del Dr. Cesar para $studentName:", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
+                                                Spacer(modifier = Modifier.height(6.dp))
+                                                Text(
+                                                    note.text,
+                                                    fontSize = 14.sp,
+                                                    color = KlexiColors.TextMuted
+                                                )
+                                            }
+                                        }
+                                    }
+                                    Spacer(modifier = Modifier.height(12.dp))
+                                }
+
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(20.dp),
+                                    color = Color(0xFFF0FDF4)
                                 ) {
-                                    Text("💡", fontSize = 28.sp)
-                                    Spacer(modifier = Modifier.width(12.dp))
-                                    Column {
-                                        Text("Sugerencia de Práctica:", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
-                                        Spacer(modifier = Modifier.height(6.dp))
-                                        Text(
-                                            "Practicar ejercicios de lectura con palabras cortas y reforzar la comprensión de textos diariamente.",
-                                            fontSize = 14.sp,
-                                            color = KlexiColors.TextMuted
-                                        )
+                                    Row(
+                                        modifier = Modifier.padding(16.dp),
+                                        verticalAlignment = Alignment.Top
+                                    ) {
+                                        Text("📌", fontSize = 28.sp)
+                                        Spacer(modifier = Modifier.width(12.dp))
+                                        Column {
+                                            Text("Plan de Acción Diario:", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
+                                            Spacer(modifier = Modifier.height(6.dp))
+                                            Text(
+                                                "• Practicar 15 minutos en los juegos de Klexi diariamente.\n• Felicitar a $studentName al completar cada nivel.\n• Revisar las observaciones semanales del Dr. Cesar.",
+                                                fontSize = 13.sp,
+                                                color = KlexiColors.TextMuted
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -258,4 +334,3 @@ private fun TabButton(title: String, active: Boolean, modifier: Modifier = Modif
         }
     }
 }
-
