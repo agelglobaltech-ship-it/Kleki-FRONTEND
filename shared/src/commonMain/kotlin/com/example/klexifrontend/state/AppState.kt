@@ -86,44 +86,17 @@ class AppStateManager {
     )
 
     private fun initialShopItems(): List<KlexiShopItem> {
-
         return listOf(
-
-            KlexiShopItem(
-                "1",
-                "Sombrero Mágico",
-                AccessoryType.HAT,
-                100,
-                isUnlocked = true,
-                isEquipped = true
-            ),
-
-            KlexiShopItem(
-                "2",
-                "Gafas de Sol",
-                AccessoryType.GLASSES,
-                80,
-                isUnlocked = false,
-                isEquipped = false
-            ),
-
-            KlexiShopItem(
-                "3",
-                "Moño Rosado",
-                AccessoryType.BOW,
-                50,
-                isUnlocked = false,
-                isEquipped = false
-            ),
-
-            KlexiShopItem(
-                "4",
-                "Corona Real",
-                AccessoryType.CROWN,
-                150,
-                isUnlocked = false,
-                isEquipped = false
-            )
+            KlexiShopItem("1", "Sombrero Mágico", AccessoryType.HAT, 100, unlockLevel = 1, emoji = "🧙‍♂️", isUnlocked = true, isEquipped = true),
+            KlexiShopItem("2", "Gafas de Sol Cool", AccessoryType.GLASSES, 80, unlockLevel = 2, emoji = "🕶️", isUnlocked = false, isEquipped = false),
+            KlexiShopItem("3", "Moño Coqueta", AccessoryType.BOW, 50, unlockLevel = 3, emoji = "🎀", isUnlocked = false, isEquipped = false),
+            KlexiShopItem("4", "Corona Real", AccessoryType.CROWN, 150, unlockLevel = 4, emoji = "👑", isUnlocked = false, isEquipped = false),
+            KlexiShopItem("5", "Gorra Deportiva", AccessoryType.CAP, 60, unlockLevel = 5, emoji = "🧢", isUnlocked = false, isEquipped = false),
+            KlexiShopItem("6", "Bufanda Mágica", AccessoryType.SCARF, 70, unlockLevel = 6, emoji = "🧣", isUnlocked = false, isEquipped = false),
+            KlexiShopItem("7", "Birrete de Graduado", AccessoryType.GRADUATION_CAP, 120, unlockLevel = 7, emoji = "🎓", isUnlocked = false, isEquipped = false),
+            KlexiShopItem("8", "Sombrero Pirata", AccessoryType.PIRATE_HAT, 140, unlockLevel = 8, emoji = "🏴‍☠️", isUnlocked = false, isEquipped = false),
+            KlexiShopItem("9", "Gorro Festivo", AccessoryType.SANTA_HAT, 90, unlockLevel = 9, emoji = "🎅", isUnlocked = false, isEquipped = false),
+            KlexiShopItem("10", "Capa de Superhéroe", AccessoryType.HERO_CAPE, 200, unlockLevel = 10, emoji = "🦸", isUnlocked = false, isEquipped = false)
         )
     }
 
@@ -132,6 +105,22 @@ class AppStateManager {
     var showRewardPopup by mutableStateOf(false)
 
     var justUnlockedItem by mutableStateOf<KlexiShopItem?>(null)
+
+    fun unlockItemForLevel(levelNumber: Int) {
+        val targetItem = shopItems.find { it.unlockLevel == levelNumber }
+        if (targetItem != null && !targetItem.isUnlocked) {
+            shopItems = shopItems.map {
+                if (it.id == targetItem.id) {
+                    it.copy(isUnlocked = true, isEquipped = true)
+                } else if (it.type == targetItem.type) {
+                    it.copy(isEquipped = false)
+                } else it
+            }
+            equippedAccessory = targetItem.type
+            justUnlockedItem = targetItem.copy(isUnlocked = true, isEquipped = true)
+            showRewardPopup = true
+        }
+    }
 
     // USUARIOS ADMINISTRATIVOS
 

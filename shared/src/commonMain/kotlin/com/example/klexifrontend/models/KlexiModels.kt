@@ -24,7 +24,16 @@ enum class AgeRange(
 }
 
 enum class AccessoryType {
-    HAT, GLASSES, BOW, CROWN, COLOR
+    HAT,
+    GLASSES,
+    BOW,
+    CROWN,
+    CAP,
+    SCARF,
+    GRADUATION_CAP,
+    PIRATE_HAT,
+    SANTA_HAT,
+    HERO_CAPE
 }
 
 data class KlexiShopItem(
@@ -32,6 +41,8 @@ data class KlexiShopItem(
     val name: String,
     val type: AccessoryType,
     val price: Int,
+    val unlockLevel: Int = 1,
+    val emoji: String = "🧢",
     val isUnlocked: Boolean = false,
     val isEquipped: Boolean = false
 )

@@ -115,25 +115,19 @@ fun KlexiShopScreen(stateManager: AppStateManager) {
                 }
             }
 
-            // Items Row (Image 3 Middle)
+            // 10 Wardrobe Items Row with Level Unlock Badges
             LazyRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 contentPadding = PaddingValues(horizontal = 8.dp)
             ) {
                 items(stateManager.shopItems) { item ->
                     val isSelected = selectedShopItem.id == item.id
-                    val itemEmoji = when (item.type) {
-                        AccessoryType.HAT -> "🧙‍♂️"
-                        AccessoryType.GLASSES -> "🕶️"
-                        AccessoryType.BOW -> "🎀"
-                        AccessoryType.CROWN -> "👑"
-                        AccessoryType.COLOR -> "🎨"
-                    }
 
                     Surface(
                         modifier = Modifier
-                            .size(100.dp)
+                            .width(115.dp)
+                            .height(130.dp)
                             .shadow(if (isSelected) 8.dp else 4.dp, RoundedCornerShape(24.dp))
                             .border(
                                 width = if (isSelected) 3.dp else 1.5.dp,
@@ -145,13 +139,39 @@ fun KlexiShopScreen(stateManager: AppStateManager) {
                         color = if (isSelected) KlexiColors.PurpleLight else Color.White
                     ) {
                         Box(
-                            modifier = Modifier.fillMaxSize(),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(8.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(itemEmoji, fontSize = 38.sp)
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = if (item.isUnlocked) Color(0xFFDCFCE7) else KlexiColors.PurpleLight
+                                ) {
+                                    Text(
+                                        text = "Nivel ${item.unlockLevel}",
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (item.isUnlocked) Color(0xFF15803D) else KlexiColors.PurplePrimary,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(item.emoji, fontSize = 34.sp)
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = item.name,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = KlexiColors.TextDark,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 1
+                                )
                                 if (!item.isUnlocked) {
-                                    Text("🔒", fontSize = 14.sp)
+                                    Text("🔒 Pasa Nivel ${item.unlockLevel}", fontSize = 9.sp, color = Color(0xFFDC2626), fontWeight = FontWeight.Bold)
+                                } else if (item.isEquipped) {
+                                    Text("✓ Equipado", fontSize = 10.sp, color = Color(0xFF16A34A), fontWeight = FontWeight.Bold)
                                 }
                             }
                         }

@@ -265,6 +265,117 @@ fun KlexiChameleon(
                     )
                 }
 
+                AccessoryType.CAP -> {
+                    // Sports Cap (Blue)
+                    drawArc(
+                        color = Color(0xFF1E88E5),
+                        startAngle = 180f,
+                        sweepAngle = 180f,
+                        useCenter = true,
+                        topLeft = Offset(115f * scale, 45f * scale),
+                        size = Size(55f * scale, 40f * scale)
+                    )
+                    // Cap Visor
+                    drawOval(
+                        color = Color(0xFF1565C0),
+                        topLeft = Offset(140f * scale, 62f * scale),
+                        size = Size(40f * scale, 10f * scale)
+                    )
+                }
+
+                AccessoryType.SCARF -> {
+                    // Red Scarf around neck
+                    val scarfPath = Path().apply {
+                        moveTo(110f * scale, 120f * scale)
+                        lineTo(160f * scale, 125f * scale)
+                        lineTo(155f * scale, 140f * scale)
+                        lineTo(105f * scale, 135f * scale)
+                        close()
+                    }
+                    drawPath(scarfPath, color = Color(0xFFE53935))
+                    // Scarf Tail
+                    val tailPathScarf = Path().apply {
+                        moveTo(140f * scale, 130f * scale)
+                        lineTo(165f * scale, 160f * scale)
+                        lineTo(150f * scale, 165f * scale)
+                        lineTo(130f * scale, 135f * scale)
+                        close()
+                    }
+                    drawPath(tailPathScarf, color = Color(0xFFC62828))
+                }
+
+                AccessoryType.GRADUATION_CAP -> {
+                    // Graduation Cap (Black)
+                    val diamondPath = Path().apply {
+                        moveTo(145f * scale, 30f * scale)
+                        lineTo(180f * scale, 48f * scale)
+                        lineTo(145f * scale, 66f * scale)
+                        lineTo(110f * scale, 48f * scale)
+                        close()
+                    }
+                    drawPath(diamondPath, color = Color(0xFF212121))
+                    // Cap Base
+                    drawRect(
+                        color = Color(0xFF424242),
+                        topLeft = Offset(130f * scale, 55f * scale),
+                        size = Size(30f * scale, 12f * scale)
+                    )
+                    // Yellow Tassel
+                    drawLine(
+                        color = Color(0xFFFFD54F),
+                        start = Offset(145f * scale, 48f * scale),
+                        end = Offset(175f * scale, 65f * scale),
+                        strokeWidth = 3f * scale
+                    )
+                }
+
+                AccessoryType.PIRATE_HAT -> {
+                    // Pirate Hat (Black with skull crest)
+                    val pirateHat = Path().apply {
+                        moveTo(105f * scale, 68f * scale)
+                        cubicTo(
+                            120f * scale, 30f * scale,
+                            170f * scale, 30f * scale,
+                            185f * scale, 68f * scale
+                        )
+                        lineTo(105f * scale, 68f * scale)
+                        close()
+                    }
+                    drawPath(pirateHat, color = Color(0xFF212121))
+                    drawCircle(color = Color.White, radius = 5f * scale, center = Offset(145f * scale, 52f * scale))
+                }
+
+                AccessoryType.SANTA_HAT -> {
+                    // Santa Hat
+                    val santaHat = Path().apply {
+                        moveTo(115f * scale, 68f * scale)
+                        lineTo(150f * scale, 15f * scale)
+                        lineTo(175f * scale, 68f * scale)
+                        close()
+                    }
+                    drawPath(santaHat, color = Color(0xFFD32F2F))
+                    // White Trim
+                    drawOval(
+                        color = Color.White,
+                        topLeft = Offset(110f * scale, 64f * scale),
+                        size = Size(70f * scale, 12f * scale)
+                    )
+                    // White Pom-pom
+                    drawCircle(color = Color.White, radius = 8f * scale, center = Offset(150f * scale, 15f * scale))
+                }
+
+                AccessoryType.HERO_CAPE -> {
+                    // Red Hero Cape on back
+                    val capePath = Path().apply {
+                        moveTo(95f * scale, 110f * scale)
+                        lineTo(40f * scale, 165f * scale)
+                        lineTo(85f * scale, 175f * scale)
+                        lineTo(115f * scale, 125f * scale)
+                        close()
+                    }
+                    drawPath(capePath, color = Color(0xFFE53935))
+                }
+
                 else -> {}
             }
         }

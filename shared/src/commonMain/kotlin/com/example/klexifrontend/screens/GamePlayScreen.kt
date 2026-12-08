@@ -340,6 +340,9 @@ fun GamePlayScreen(stateManager: AppStateManager) {
                                 KlexiButton(
                                     text = if (currentLevelIndex < levels.size - 1) "Siguiente Nivel ➔" else "Finalizar 🏆",
                                     onClick = {
+                                        // Unlock accessory corresponding to completed level
+                                        stateManager.unlockItemForLevel(currentLevelIndex + 1)
+
                                         if (currentLevelIndex < levels.size - 1) {
                                             currentLevelIndex++
                                             selectedOption = null
