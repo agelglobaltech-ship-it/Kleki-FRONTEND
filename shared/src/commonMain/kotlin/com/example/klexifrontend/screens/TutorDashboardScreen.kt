@@ -1,5 +1,6 @@
 ﻿package com.example.klexifrontend.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -203,7 +204,7 @@ fun TutorDashboardScreen(stateManager: AppStateManager) {
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text("Observaciones del Dr. Cesar", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
+                                    Text("Observaciones y Comentarios del Dr. Cesar", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
                                     Surface(
                                         shape = RoundedCornerShape(12.dp),
                                         color = KlexiColors.PurpleLight
@@ -220,6 +221,29 @@ fun TutorDashboardScreen(stateManager: AppStateManager) {
 
                                 Spacer(modifier = Modifier.height(12.dp))
 
+                                // Banner destacado si hay notificaciones recientes del terapeuta
+                                if (stateManager.tutorNotifications.isNotEmpty()) {
+                                    Surface(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(16.dp),
+                                        color = Color(0xFFFEF3C7),
+                                        border = BorderStroke(1.5.dp, Color(0xFFF59E0B))
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(14.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text("📢", fontSize = 26.sp)
+                                            Spacer(modifier = Modifier.width(10.dp))
+                                            Column {
+                                                Text("¡Nuevo comentario del Dr. Cesar!", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF92400E))
+                                                Text("Tienes ${stateManager.tutorNotifications.size} aviso(s) directo(s) del terapeuta en tu perfil.", fontSize = 12.sp, color = Color(0xFFB45309))
+                                            }
+                                        }
+                                    }
+                                    Spacer(modifier = Modifier.height(14.dp))
+                                }
+
                                 if (stateManager.therapistNotes.isEmpty() && stateManager.tutorNotifications.isEmpty()) {
                                     Text(
                                         "No hay observaciones registradas aún.",
@@ -227,24 +251,25 @@ fun TutorDashboardScreen(stateManager: AppStateManager) {
                                         color = KlexiColors.TextMuted
                                     )
                                 } else {
-                                    // Combine therapistNotes and tutorNotifications
+                                    // Mostrar Notas del Terapeuta
                                     stateManager.therapistNotes.forEach { note ->
                                         Surface(
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .padding(vertical = 6.dp),
                                             shape = RoundedCornerShape(16.dp),
-                                            color = KlexiColors.CardBackground
+                                            color = KlexiColors.CardBackground,
+                                            border = BorderStroke(1.dp, KlexiColors.CardBorder)
                                         ) {
                                             Row(modifier = Modifier.padding(14.dp)) {
-                                                Text("✓ ", color = Color(0xFF22C55E), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                                                Text("💬 ", fontSize = 16.sp)
                                                 Column {
                                                     Row(
                                                         modifier = Modifier.fillMaxWidth(),
                                                         horizontalArrangement = Arrangement.SpaceBetween
                                                     ) {
                                                         Text(
-                                                            text = "Área: ${note.area}",
+                                                            text = "Área: ${note.area} (Dr. Cesar)",
                                                             fontSize = 13.sp,
                                                             fontWeight = FontWeight.Bold,
                                                             color = KlexiColors.PurplePrimary
@@ -253,6 +278,38 @@ fun TutorDashboardScreen(stateManager: AppStateManager) {
                                                     }
                                                     Spacer(modifier = Modifier.height(4.dp))
                                                     Text(note.text, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = KlexiColors.TextDark)
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    // Mostrar Notificaciones del Tutor de parte del Terapeuta
+                                    stateManager.tutorNotifications.forEach { notif ->
+                                        Surface(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(vertical = 6.dp),
+                                            shape = RoundedCornerShape(16.dp),
+                                            color = Color(0xFFEFF6FF),
+                                            border = BorderStroke(1.dp, Color(0xFF3B82F6))
+                                        ) {
+                                            Row(modifier = Modifier.padding(14.dp)) {
+                                                Text("🔔 ", fontSize = 16.sp)
+                                                Column {
+                                                    Row(
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        horizontalArrangement = Arrangement.SpaceBetween
+                                                    ) {
+                                                        Text(
+                                                            text = notif.title,
+                                                            fontSize = 13.sp,
+                                                            fontWeight = FontWeight.Bold,
+                                                            color = Color(0xFF1D4ED8)
+                                                        )
+                                                        Text(notif.timestamp, fontSize = 11.sp, color = KlexiColors.TextMuted)
+                                                    }
+                                                    Spacer(modifier = Modifier.height(4.dp))
+                                                    Text(notif.message, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = KlexiColors.TextDark)
                                                 }
                                             }
                                         }
