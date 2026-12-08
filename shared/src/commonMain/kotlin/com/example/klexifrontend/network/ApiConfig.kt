@@ -7,7 +7,7 @@ import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.serialization.kotlinx.json.*
 import kotlinx.serialization.json.Json
 
-expect fun getBaseUrl(): String
+fun getBaseUrl(): String = "https://klexi-backend-zclp.onrender.com"
 
 val klexiHttpClient = HttpClient {
 
