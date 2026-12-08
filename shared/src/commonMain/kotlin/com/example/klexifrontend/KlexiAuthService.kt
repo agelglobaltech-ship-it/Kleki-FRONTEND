@@ -134,10 +134,10 @@ object KlexiAuthService {
             throw e
 
         } catch (e: Exception) {
-
+            e.printStackTrace()
             AuthResponse(
                 exito = false,
-                mensaje = "No se pudo completar el registro"
+                mensaje = "Error real: ${e::class.simpleName} - ${e.message}"
             )
         }
     }
