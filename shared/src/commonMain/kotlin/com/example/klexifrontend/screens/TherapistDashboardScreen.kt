@@ -181,6 +181,84 @@ fun TherapistDashboardScreen(stateManager: AppStateManager) {
 
                     Spacer(modifier = Modifier.height(20.dp))
 
+                    // Reportes de Fallos y Dificultades Detectadas en Tiempo Real
+                    Text(
+                        text = "⚠️ Reportes de Fallos en Juegos (Alertas del Alumno)",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFFDC2626),
+                        modifier = Modifier.align(Alignment.Start)
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    if (stateManager.studentFailureReports.isEmpty()) {
+                        Text(
+                            "No se han registrado fallos recientes.",
+                            fontSize = 13.sp,
+                            color = KlexiColors.TextMuted,
+                            modifier = Modifier.align(Alignment.Start)
+                        )
+                    } else {
+                        stateManager.studentFailureReports.forEach { report ->
+                            Surface(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 4.dp),
+                                shape = RoundedCornerShape(16.dp),
+                                color = Color(0xFFFEF2F2)
+                            ) {
+                                Column(modifier = Modifier.padding(14.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = "Alumno: ${report.studentName}",
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = KlexiColors.TextDark
+                                        )
+                                        Text(report.timestamp, fontSize = 11.sp, color = KlexiColors.TextMuted)
+                                    }
+                                    Text(
+                                        text = "Tutor responsable: ${report.tutorName} (${report.ageRange})",
+                                        fontSize = 12.sp,
+                                        color = KlexiColors.TextMuted
+                                    )
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Text(
+                                        text = "Ejercicio: ${report.gameTitle}",
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = KlexiColors.PurplePrimary
+                                    )
+                                    Text(
+                                        text = "Respuesta seleccionada: '${report.selectedAnswer}' (Incorrecta) | Correcta: '${report.correctAnswer}'",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Color(0xFFB91C1C)
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    OutlinedButton(
+                                        onClick = {
+                                            noteText = "Se observó dificultad en el ejercicio '${report.gameTitle}'. Seleccionó '${report.selectedAnswer}' en lugar de '${report.correctAnswer}'. Se sugiere reforzar ${report.area}."
+                                            noteArea = report.area
+                                            showAddNoteDialog = true
+                                        },
+                                        shape = RoundedCornerShape(14.dp),
+                                        modifier = Modifier.height(36.dp)
+                                    ) {
+                                        Text("Redactar nota para el tutor 📝", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
                     // Section Title
                     Text(
                         text = "Observaciones Enviadas a Alejandro Lopez y Galilea",

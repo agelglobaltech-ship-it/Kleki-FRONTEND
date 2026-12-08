@@ -8,6 +8,8 @@ import com.example.klexifrontend.models.AccessoryType
 import com.example.klexifrontend.models.AdminUserSummary
 import com.example.klexifrontend.models.AgeRange
 import com.example.klexifrontend.models.KlexiShopItem
+import com.example.klexifrontend.models.StudentFailureReport
+import com.example.klexifrontend.models.StudentNotification
 import com.example.klexifrontend.models.TherapistNote
 import com.example.klexifrontend.models.UserProfile
 import com.example.klexifrontend.models.UserRole
@@ -119,7 +121,91 @@ class AppStateManager {
             equippedAccessory = targetItem.type
             justUnlockedItem = targetItem.copy(isUnlocked = true, isEquipped = true)
             showRewardPopup = true
+
+            // Notificación interactiva automática al alumno
+            addStudentNotification(
+                title = "¡Logro Desbloqueado! ${targetItem.emoji}",
+                message = "Superaste el Nivel $levelNumber y desbloqueaste el accesorio '${targetItem.name}' para Klexi.",
+                icon = targetItem.emoji,
+                actionType = "SHOP"
+            )
         }
+    }
+
+    // NOTIFICACIONES INTERACTIVAS DEL ALUMNO
+    var studentNotifications by mutableStateOf(
+        listOf(
+            StudentNotification(
+                id = "1",
+                title = "¡Logro y Accesorio Desbloqueado! 🕶️",
+                message = "Pasaste el Nivel 1 y desbloqueaste las Gafas de Sol Cool para Klexi.",
+                icon = "🎉",
+                timestamp = "Hace 5 minutos",
+                actionType = "SHOP"
+            ),
+            StudentNotification(
+                id = "2",
+                title = "Nueva Observación del Dr. Cesar 📝",
+                message = "El Dr. Cesar envió una sugerencia terapéutica para ti y tu papá Alejandro Lopez.",
+                icon = "📝",
+                timestamp = "Hoy",
+                actionType = "NOTES"
+            )
+        )
+    )
+
+    fun addStudentNotification(title: String, message: String, icon: String = "🎉", actionType: String? = null) {
+        val newNotif = StudentNotification(
+            id = "${studentNotifications.size + 1}",
+            title = title,
+            message = message,
+            icon = icon,
+            timestamp = "Ahora mismo",
+            actionType = actionType
+        )
+        studentNotifications = listOf(newNotif) + studentNotifications
+    }
+
+    // REPORTES AUTOMATICOS DE FALLOS PARA EL TERAPEUTA
+    var studentFailureReports by mutableStateOf(
+        listOf(
+            StudentFailureReport(
+                id = "1",
+                studentName = "Galilea Tamayo",
+                tutorName = "Alejandro Lopez",
+                ageRange = "Niñez Intermedia (6-8 años)",
+                gameTitle = "Nivel 3 - Completar Palabras (G_TO)",
+                questionPrompt = "Completa la palabra: G _ T O",
+                selectedAnswer = "E (GETO)",
+                correctAnswer = "A (GATO)",
+                area = "Escritura",
+                timestamp = "Hoy, 10:45 AM"
+            )
+        )
+    )
+
+    fun reportStudentFailure(
+        gameTitle: String,
+        questionPrompt: String,
+        selectedAnswer: String,
+        correctAnswer: String,
+        area: String
+    ) {
+        val student = if (currentUser.fullName.isNotBlank()) currentUser.fullName else "Galilea Tamayo"
+        val tutor = currentUser.tutorFullName ?: "Alejandro Lopez"
+        val report = StudentFailureReport(
+            id = "${studentFailureReports.size + 1}",
+            studentName = student,
+            tutorName = tutor,
+            ageRange = currentUser.ageRange?.label ?: "Niñez Intermedia (6-8 años)",
+            gameTitle = gameTitle,
+            questionPrompt = questionPrompt,
+            selectedAnswer = selectedAnswer,
+            correctAnswer = correctAnswer,
+            area = area,
+            timestamp = "Hoy, 11:15 AM"
+        )
+        studentFailureReports = listOf(report) + studentFailureReports
     }
 
     // USUARIOS ADMINISTRATIVOS

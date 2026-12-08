@@ -68,7 +68,9 @@ data class GameQuestion(
     val prompt: String,
     val imageType: String, // e.g. "mushroom", "apple", "star", "cat"
     val correctAnswer: String,
-    val options: List<String>
+    val options: List<String>,
+    val area: String = "Lectura",
+    val ageCategory: String = "Todas las edades"
 )
 
 data class TherapistNote(
@@ -77,6 +79,28 @@ data class TherapistNote(
     val date: String,
     val text: String,
     val area: String
+)
+
+data class StudentFailureReport(
+    val id: String,
+    val studentName: String,
+    val tutorName: String,
+    val ageRange: String,
+    val gameTitle: String,
+    val questionPrompt: String,
+    val selectedAnswer: String,
+    val correctAnswer: String,
+    val area: String,
+    val timestamp: String
+)
+
+data class StudentNotification(
+    val id: String,
+    val title: String,
+    val message: String,
+    val icon: String = "🎉",
+    val timestamp: String = "Ahora mismo",
+    val actionType: String? = null
 )
 
 data class AdminUserSummary(

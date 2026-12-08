@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import com.example.klexifrontend.components.*
 import com.example.klexifrontend.state.AppScreen
 import com.example.klexifrontend.state.AppStateManager
@@ -37,10 +38,12 @@ fun StudentDashboardScreen(stateManager: AppStateManager) {
 }
 
 // ----------------------------------------------------
-// MOBILE STUDENT DASHBOARD (Image 1)
+// MOBILE STUDENT DASHBOARD
 // ----------------------------------------------------
 @Composable
 private fun MobileStudentDashboard(stateManager: AppStateManager) {
+    var showNotificationModal by remember { mutableStateOf(false) }
+
     PlatformBackground(showBottomGround = true) {
         Column(
             modifier = Modifier
@@ -55,16 +58,43 @@ private fun MobileStudentDashboard(stateManager: AppStateManager) {
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Top Header Logo
+                // Top Header Logo + Notification Bell
                 Row(
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Klexi", fontSize = 42.sp, fontWeight = FontWeight.ExtraBold, color = KlexiColors.TextDark)
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("⭐", fontSize = 28.sp)
+                    Spacer(modifier = Modifier.width(40.dp))
+
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Klexi", fontSize = 40.sp, fontWeight = FontWeight.ExtraBold, color = KlexiColors.TextDark)
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("⭐", fontSize = 26.sp)
+                    }
+
+                    // Notification Bell Button with Badge
+                    Box(modifier = Modifier.clickable { showNotificationModal = true }) {
+                        IconButton(
+                            onClick = { showNotificationModal = true },
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .background(Color.White)
+                        ) {
+                            Text("🔔", fontSize = 22.sp)
+                        }
+                        if (stateManager.studentNotifications.isNotEmpty()) {
+                            Badge(
+                                modifier = Modifier.align(Alignment.TopEnd),
+                                containerColor = Color(0xFFEF4444)
+                            ) {
+                                Text("${stateManager.studentNotifications.size}", color = Color.White, fontSize = 10.sp)
+                            }
+                        }
+                    }
                 }
-                Text("Aprende • Juega • Avanza", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = KlexiColors.PurplePrimary)
+
+                Text("Aprende • Juega • Avanza", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = KlexiColors.PurplePrimary)
 
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -88,7 +118,7 @@ private fun MobileStudentDashboard(stateManager: AppStateManager) {
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("¡Hola, ${stateManager.currentUser.fullName.split(" ").first()}!", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = KlexiColors.TextDark)
+                            Text("¡Hola, Galilea!", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = KlexiColors.TextDark)
                             Text("¿Lista para una nueva aventura?", fontSize = 13.sp, color = KlexiColors.TextMuted)
                         }
                         IconButton(
@@ -178,7 +208,7 @@ private fun MobileStudentDashboard(stateManager: AppStateManager) {
                         }
                     }
                     IconButton(
-                        onClick = { stateManager.cerrarSesionSegura() },
+                        onClick = { stateManager.currentScreen = AppScreen.ROLE_SELECTION },
                         modifier = Modifier
                             .size(40.dp)
                             .clip(CircleShape)
@@ -189,14 +219,21 @@ private fun MobileStudentDashboard(stateManager: AppStateManager) {
                 }
             }
         }
+
+        // Student Notification Modal
+        if (showNotificationModal) {
+            NotificationModal(stateManager) { showNotificationModal = false }
+        }
     }
 }
 
 // ----------------------------------------------------
-// DESKTOP STUDENT DASHBOARD (Image 2)
+// DESKTOP STUDENT DASHBOARD
 // ----------------------------------------------------
 @Composable
 private fun DesktopStudentDashboard(stateManager: AppStateManager) {
+    var showNotificationModal by remember { mutableStateOf(false) }
+
     Row(
         modifier = Modifier
             .fillMaxSize()
@@ -230,7 +267,9 @@ private fun DesktopStudentDashboard(stateManager: AppStateManager) {
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                Text(stateManager.currentUser.fullName, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
+                Text("Galilea Tamayo", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = KlexiColors.TextDark)
+                Text("Tutor: Alejandro Lopez", fontSize = 12.sp, color = KlexiColors.TextMuted)
+                Spacer(modifier = Modifier.height(6.dp))
                 StarPointsBadge(level = stateManager.currentUser.level, points = stateManager.currentUser.points)
 
                 Spacer(modifier = Modifier.height(28.dp))
@@ -241,7 +280,7 @@ private fun DesktopStudentDashboard(stateManager: AppStateManager) {
                 SidebarNavItem("📊", "Mi Avance", active = false) { stateManager.currentScreen = AppScreen.TUTOR_PANEL }
                 SidebarNavItem("🏆", "Logros", active = false) { stateManager.currentScreen = AppScreen.KLEXI_SHOP }
                 SidebarNavItem("🏪", "Tienda", active = false) { stateManager.currentScreen = AppScreen.KLEXI_SHOP }
-                SidebarNavItem("🚪", "Cerrar sesión", active = false) { stateManager.cerrarSesionSegura() }
+                SidebarNavItem("⚙️", "Configuración", active = false) { stateManager.currentScreen = AppScreen.ROLE_SELECTION }
             }
         }
 
@@ -281,14 +320,29 @@ private fun DesktopStudentDashboard(stateManager: AppStateManager) {
                         HeaderTab("Tienda", active = false) { stateManager.currentScreen = AppScreen.KLEXI_SHOP }
                     }
 
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(KlexiColors.PurpleLight),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("👧", fontSize = 26.sp)
+                    // Bell Notification Button with Counter
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(
+                            onClick = { showNotificationModal = true },
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .background(KlexiColors.PurpleLight)
+                        ) {
+                            Text("🔔", fontSize = 22.sp)
+                        }
+
+                        Spacer(modifier = Modifier.width(10.dp))
+
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .background(KlexiColors.PurpleLight),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("👧", fontSize = 26.sp)
+                        }
                     }
                 }
             }
@@ -322,13 +376,13 @@ private fun DesktopStudentDashboard(stateManager: AppStateManager) {
                         ) {
                             Column(modifier = Modifier.padding(18.dp)) {
                                 Text(
-                                    "¡Hola, ${stateManager.currentUser.fullName.split(" ").first()}!",
+                                    "¡Hola, Galilea!",
                                     fontSize = 24.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = KlexiColors.TextDark
                                 )
                                 Text(
-                                    "Sigue aprendiendo con Klexi ❤️",
+                                    "Sigue aprendiendo con Klexi y el Dr. Cesar ❤️",
                                     fontSize = 16.sp,
                                     color = KlexiColors.PurplePrimary
                                 )
@@ -360,10 +414,10 @@ private fun DesktopStudentDashboard(stateManager: AppStateManager) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceAround
                     ) {
-                        DonutProgressChart(percentage = 75, size = 110.dp)
+                        DonutProgressChart(percentage = 78, size = 110.dp)
 
                         Column {
-                            LegendItem(color = Color(0xFF86EFAC), label = "Lectura")
+                            LegendItem(color = Color(0xFF22C55E), label = "Lectura")
                             LegendItem(color = Color(0xFFA855F7), label = "Escritura")
                             LegendItem(color = Color(0xFFFB923C), label = "Comprensión")
                         }
@@ -430,7 +484,7 @@ private fun DesktopStudentDashboard(stateManager: AppStateManager) {
                     ) {
                         Text("¡Excelente!", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = KlexiColors.TextDark)
                         Text(
-                            "Has desbloqueado un nuevo artículo para Klexi",
+                            "Has desbloqueado nuevos accesorios para Klexi",
                             fontSize = 13.sp,
                             color = KlexiColors.TextMuted,
                             textAlign = TextAlign.Center,
@@ -445,6 +499,91 @@ private fun DesktopStudentDashboard(stateManager: AppStateManager) {
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
+                }
+            }
+        }
+
+        // Student Notification Modal
+        if (showNotificationModal) {
+            NotificationModal(stateManager) { showNotificationModal = false }
+        }
+    }
+}
+
+@Composable
+private fun NotificationModal(stateManager: AppStateManager, onDismiss: () -> Unit) {
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth(0.95f)
+                .shadow(12.dp, RoundedCornerShape(28.dp)),
+            shape = RoundedCornerShape(28.dp),
+            color = Color.White
+        ) {
+            Column(
+                modifier = Modifier
+                    .padding(20.dp)
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("🔔 Notificaciones e Insignias", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = KlexiColors.TextDark)
+                    IconButton(onClick = onDismiss) {
+                        Text("✕", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                stateManager.studentNotifications.forEach { notif ->
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 6.dp),
+                        shape = RoundedCornerShape(18.dp),
+                        color = KlexiColors.CardBackground
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Text(notif.icon, fontSize = 32.sp)
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(notif.title, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = KlexiColors.TextDark)
+                                Text(notif.message, fontSize = 13.sp, color = KlexiColors.TextMuted, modifier = Modifier.padding(vertical = 4.dp))
+                                Text(notif.timestamp, fontSize = 10.sp, color = KlexiColors.PurplePrimary, fontWeight = FontWeight.Bold)
+
+                                if (notif.actionType == "SHOP") {
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Button(
+                                        onClick = {
+                                            onDismiss()
+                                            stateManager.currentScreen = AppScreen.KLEXI_SHOP
+                                        },
+                                        shape = RoundedCornerShape(14.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = KlexiColors.PurplePrimary)
+                                    ) {
+                                        Text("Ir a la Tienda 🏪", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                OutlinedButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp)
+                ) {
+                    Text("Cerrar", fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -526,5 +665,3 @@ private fun HeaderTab(label: String, active: Boolean, onClick: () -> Unit) {
         )
     }
 }
-
-

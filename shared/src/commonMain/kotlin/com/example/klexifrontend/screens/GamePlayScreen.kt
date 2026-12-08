@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -28,46 +30,45 @@ import com.example.klexifrontend.theme.KlexiColors
 
 @Composable
 fun GamePlayScreen(stateManager: AppStateManager) {
-    // 4 Levels of Game Questions
-    val levels = remember {
-        listOf(
-            GameQuestion(
-                id = "1",
-                prompt = "Selecciona la palabra correcta",
-                imageType = "🍄",
-                correctAnswer = "Hongo",
-                options = listOf("Manzana", "Hongo", "Mango")
+    var selectedAgeCategory by remember { mutableStateOf("6-8 años") }
+
+    val allQuestionsMap = remember {
+        mapOf(
+            "3-5 años" to listOf(
+                GameQuestion("1", "Identifica la fruta redonda y roja", "🍎", "Manzana", listOf("Manzana", "Plátano", "Uva"), area = "Lectura", ageCategory = "3-5 años"),
+                GameQuestion("2", "Identifica el animal que dice Miau", "🐱", "Gato", listOf("Perro", "Gato", "Pájaro"), area = "Lectura", ageCategory = "3-5 años"),
+                GameQuestion("3", "¿Con qué vocal empieza Avión?", "✈️", "A", listOf("A", "E", "O"), area = "Escritura", ageCategory = "3-5 años"),
+                GameQuestion("4", "Selecciona el sol brillante", "☀️", "Sol", listOf("Sol", "Luna", "Nube"), area = "Comprensión", ageCategory = "3-5 años")
             ),
-            GameQuestion(
-                id = "2",
-                prompt = "Selecciona la fruta correcta",
-                imageType = "🍎",
-                correctAnswer = "Manzana",
-                options = listOf("Manzana", "Pera", "Plátano")
+            "6-8 años" to listOf(
+                GameQuestion("1", "Selecciona la palabra correcta", "🍄", "Hongo", listOf("Manzana", "Hongo", "Mango"), area = "Lectura", ageCategory = "6-8 años"),
+                GameQuestion("2", "Completa la palabra: G _ T O", "🐱", "A", listOf("A", "E", "I"), area = "Escritura", ageCategory = "6-8 años"),
+                GameQuestion("3", "Selecciona la palabra que rima con Estrella", "🌟", "Botella", listOf("Botella", "Casa", "Perro"), area = "Comprensión", ageCategory = "6-8 años"),
+                GameQuestion("4", "Forma el nombre de este animal", "🐶", "Perro", listOf("Perro", "Pedro", "Pardo"), area = "Escritura", ageCategory = "6-8 años")
             ),
-            GameQuestion(
-                id = "3",
-                prompt = "Completa la palabra: G _ T O",
-                imageType = "🐱",
-                correctAnswer = "A",
-                options = listOf("A", "E", "I")
+            "9-17 años" to listOf(
+                GameQuestion("1", "Encuentra el antónimo de 'Rápidamente'", "🏃", "Lentamente", listOf("Lentamente", "Fácilmente", "Alegremente"), area = "Comprensión", ageCategory = "9-17 años"),
+                GameQuestion("2", "Selecciona la palabra correctamente acentuada", "📖", "Canción", listOf("Canción", "Cancion", "Cáncion"), area = "Escritura", ageCategory = "9-17 años"),
+                GameQuestion("3", "Analogía: Sol es a Día como Luna es a...", "🌙", "Noche", listOf("Noche", "Tarde", "Mañana"), area = "Comprensión", ageCategory = "9-17 años"),
+                GameQuestion("4", "Identifica la sílaba tónica de 'Teléfono'", "📞", "lé", listOf("te", "lé", "fo"), area = "Lectura", ageCategory = "9-17 años")
             ),
-            GameQuestion(
-                id = "4",
-                prompt = "Selecciona la palabra que rima con Estrella",
-                imageType = "🌟",
-                correctAnswer = "Botella",
-                options = listOf("Botella", "Casa", "Perro")
+            "18+ años" to listOf(
+                GameQuestion("1", "Diferenciación ortográfica: Elija la opción correcta", "📝", "Va a haber una reunión", listOf("Va a haber una reunión", "Va a aver una reunión", "Va haber una reunión"), area = "Escritura", ageCategory = "18+ años"),
+                GameQuestion("2", "Identifique el sinónimo de 'Efímero'", "⏳", "Pasajero", listOf("Pasajero", "Eterno", "Fuerte"), area = "Comprensión", ageCategory = "18+ años"),
+                GameQuestion("3", "¿Cuál palabra significa 'tener buena suerte'?", "🍀", "Fortuito", listOf("Fortuito", "Adverso", "Incierto"), area = "Lectura", ageCategory = "18+ años"),
+                GameQuestion("4", "Seleccione la palabra con prefijo de negación", "🚫", "Incapaz", listOf("Incapaz", "Inteligente", "Ilustre"), area = "Escritura", ageCategory = "18+ años")
             )
         )
     }
+
+    val currentLevels = allQuestionsMap[selectedAgeCategory] ?: allQuestionsMap["6-8 años"]!!
 
     var currentLevelIndex by remember { mutableStateOf(0) }
     var selectedOption by remember { mutableStateOf<String?>(null) }
     var isCorrect by remember { mutableStateOf<Boolean?>(null) }
     var isGameCompleted by remember { mutableStateOf(false) }
 
-    val currentQuestion = levels[currentLevelIndex]
+    val currentQuestion = currentLevels.getOrNull(currentLevelIndex) ?: currentLevels.first()
 
     PlatformBackground(showBottomGround = true) {
         if (isGameCompleted) {
@@ -102,8 +103,8 @@ fun GamePlayScreen(stateManager: AppStateManager) {
                         )
 
                         Text(
-                            text = "Completaste los 4 niveles con éxito 🎉",
-                            fontSize = 16.sp,
+                            text = "Completaste las actividades para $selectedAgeCategory 🎉",
+                            fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = KlexiColors.PurplePrimary,
                             textAlign = TextAlign.Center,
@@ -174,13 +175,13 @@ fun GamePlayScreen(stateManager: AppStateManager) {
                 ) {
                     StarPointsBadge(level = stateManager.currentUser.level, points = stateManager.currentUser.points)
 
-                    // Nivel Counter Badge (e.g. Nivel 1 / 4)
+                    // Nivel Counter Badge
                     Surface(
                         shape = RoundedCornerShape(18.dp),
                         color = KlexiColors.PurplePrimary
                     ) {
                         Text(
-                            text = "Nivel ${currentLevelIndex + 1} de ${levels.size}",
+                            text = "Nivel ${currentLevelIndex + 1} de ${currentLevels.size}",
                             color = Color.White,
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 14.sp,
@@ -199,7 +200,39 @@ fun GamePlayScreen(stateManager: AppStateManager) {
                     }
                 }
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // Age Category Selector Chips
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(listOf("3-5 años", "6-8 años", "9-17 años", "18+ años")) { cat ->
+                        val isSel = selectedAgeCategory == cat
+                        Surface(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(16.dp))
+                                .clickable {
+                                    selectedAgeCategory = cat
+                                    currentLevelIndex = 0
+                                    selectedOption = null
+                                    isCorrect = null
+                                },
+                            color = if (isSel) KlexiColors.PurplePrimary else Color.White,
+                            shadowElevation = 2.dp
+                        ) {
+                            Text(
+                                text = cat,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isSel) Color.White else KlexiColors.TextDark,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
 
                 // Instruction Speech Bar
                 Surface(
@@ -217,19 +250,19 @@ fun GamePlayScreen(stateManager: AppStateManager) {
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
                             text = currentQuestion.prompt,
-                            fontSize = 17.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             color = KlexiColors.TextDark
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
                 // Main Question Card with Image Graphic
                 Surface(
                     modifier = Modifier
-                        .size(180.dp)
+                        .size(160.dp)
                         .shadow(8.dp, RoundedCornerShape(28.dp))
                         .border(3.dp, KlexiColors.CardBorder, RoundedCornerShape(28.dp)),
                     shape = RoundedCornerShape(28.dp),
@@ -239,11 +272,11 @@ fun GamePlayScreen(stateManager: AppStateManager) {
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(currentQuestion.imageType, fontSize = 100.sp)
+                        Text(currentQuestion.imageType, fontSize = 90.sp)
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 // Options List
                 Column(
@@ -263,9 +296,9 @@ fun GamePlayScreen(stateManager: AppStateManager) {
                         Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(54.dp)
-                                .shadow(4.dp, RoundedCornerShape(27.dp))
-                                .border(2.dp, KlexiColors.CardBorder, RoundedCornerShape(27.dp))
+                                .height(52.dp)
+                                .shadow(4.dp, RoundedCornerShape(26.dp))
+                                .border(2.dp, KlexiColors.CardBorder, RoundedCornerShape(26.dp))
                                 .clickable(enabled = isCorrect != true) {
                                     selectedOption = option
                                     val correct = (option == currentQuestion.correctAnswer)
@@ -274,9 +307,18 @@ fun GamePlayScreen(stateManager: AppStateManager) {
                                         stateManager.currentUser = stateManager.currentUser.copy(
                                             points = stateManager.currentUser.points + 10
                                         )
+                                    } else {
+                                        // Report failure to Therapist!
+                                        stateManager.reportStudentFailure(
+                                            gameTitle = "$selectedAgeCategory - Nivel ${currentLevelIndex + 1}",
+                                            questionPrompt = currentQuestion.prompt,
+                                            selectedAnswer = option,
+                                            correctAnswer = currentQuestion.correctAnswer,
+                                            area = currentQuestion.area
+                                        )
                                     }
                                 },
-                            shape = RoundedCornerShape(27.dp),
+                            shape = RoundedCornerShape(26.dp),
                             color = optionBg
                         ) {
                             Box(
@@ -285,7 +327,7 @@ fun GamePlayScreen(stateManager: AppStateManager) {
                             ) {
                                 Text(
                                     text = option,
-                                    fontSize = 20.sp,
+                                    fontSize = 18.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = optionTextColor
                                 )
@@ -294,7 +336,7 @@ fun GamePlayScreen(stateManager: AppStateManager) {
                     }
                 }
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 // Bottom Feedback & NEXT Button Row
                 Column(
@@ -309,7 +351,7 @@ fun GamePlayScreen(stateManager: AppStateManager) {
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         KlexiChameleon(
-                            size = 120.dp,
+                            size = 110.dp,
                             equippedAccessory = stateManager.equippedAccessory,
                             isCheering = isCorrect == true
                         )
@@ -338,12 +380,12 @@ fun GamePlayScreen(stateManager: AppStateManager) {
 
                                 // NEXT / SIGUIENTE NIVEL BUTTON
                                 KlexiButton(
-                                    text = if (currentLevelIndex < levels.size - 1) "Siguiente Nivel ➔" else "Finalizar 🏆",
+                                    text = if (currentLevelIndex < currentLevels.size - 1) "Siguiente Nivel ➔" else "Finalizar 🏆",
                                     onClick = {
                                         // Unlock accessory corresponding to completed level
                                         stateManager.unlockItemForLevel(currentLevelIndex + 1)
 
-                                        if (currentLevelIndex < levels.size - 1) {
+                                        if (currentLevelIndex < currentLevels.size - 1) {
                                             currentLevelIndex++
                                             selectedOption = null
                                             isCorrect = null
@@ -362,11 +404,11 @@ fun GamePlayScreen(stateManager: AppStateManager) {
                                 shadowElevation = 2.dp
                             ) {
                                 Text(
-                                    text = "¡Inténtalo de nuevo! 💪",
+                                    text = "¡Inténtalo de nuevo! ⚠️ (Reportado al Terapeuta)",
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFFB91C1C),
-                                    fontSize = 14.sp
+                                    fontSize = 13.sp
                                 )
                             }
                         }
